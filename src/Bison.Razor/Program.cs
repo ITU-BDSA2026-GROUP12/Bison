@@ -4,6 +4,7 @@ using Bison.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
+using Bison.Razor.Areas.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -39,7 +40,8 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options => {
     options.Password.RequireUppercase = false;
     options.Password.RequireDigit = false;
 })
-.AddEntityFrameworkStores<BisonDBContext>();
+.AddEntityFrameworkStores<BisonDBContext>()
+.AddSignInManager<BisonSignInManager>();
 
 builder.Services.AddScoped<IObservationService, ObservationService>();
 builder.Services.AddScoped<IPostRepository, PostRepository>();
