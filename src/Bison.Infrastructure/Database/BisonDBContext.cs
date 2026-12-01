@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 namespace Bison.Infrastructure.Database;
 
 public class BisonDBContext : IdentityDbContext<ApplicationUser> {
-    public BisonDBContext(DbContextOptions<BisonDBContext> options) : base(options) {}
+    public BisonDBContext(DbContextOptions<BisonDBContext> options) : base(options) { }
 
     public DbSet<Post> Posts => Set<Post>();
     public DbSet<Observation> Observations => Set<Observation>();
@@ -16,7 +16,7 @@ public class BisonDBContext : IdentityDbContext<ApplicationUser> {
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) {
         base.OnModelCreating(modelBuilder);
-  
+
         // Observation, Comment and Proposal are stored as Posts.
         modelBuilder.Entity<Post>()
             .HasDiscriminator<string>("PostType")

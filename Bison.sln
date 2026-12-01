@@ -19,7 +19,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bison.Razor.Tests", "test\B
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dafny.Tests", "test\Dafny.Tests\Dafny.Tests.csproj", "{B40A21ED-CE36-4749-86E4-2C7F23DB210C}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Bison.Razor.Tests", "Bison.Razor.Tests", "{6740D5B2-1C6F-50AD-4C39-6D12F8083794}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "RazorTests", "RazorTests", "{6740D5B2-1C6F-50AD-4C39-6D12F8083794}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PlaywrightTests", "test\Bison.Razor.Tests\PlaywrightTests\PlaywrightTests.csproj", "{5BE4C4A6-9181-4B4F-93D2-9A3372D6F91E}"
 EndProject

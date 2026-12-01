@@ -17,7 +17,8 @@ public interface IObservationService {
     public void CreateObervation(string author, string message, string License);
     public void PostComment(string author, int observationId, string message);
     public void PostProposal(string author, int observationId, int taxonId, string message);
-    public void TogglePinnedObservation(string author, int observationId);  
+    public void TogglePinnedObservation(string author, int observationId);
+    void AnonymizeObservations(string authorName);
 }
 
 public class ObservationService : IObservationService {
@@ -49,9 +50,12 @@ public class ObservationService : IObservationService {
     public List<ObservationDTO> GetObservationsFromAuthor(string author, int page) {
         return _repository.GetObservationsFromAuthor(author, page);
     }
+    public void AnonymizeObservations(string authorName) {
+        _repository.AnonymizeObservations(authorName);
+    }
 
-    public void TogglePinnedObservation(string author, int observationId){
-    _repository.TogglePinnedObservation(author, observationId);
+    public void TogglePinnedObservation(string author, int observationId) {
+        _repository.TogglePinnedObservation(author, observationId);
     }
 
     // Collects all information needed for the observation page.
