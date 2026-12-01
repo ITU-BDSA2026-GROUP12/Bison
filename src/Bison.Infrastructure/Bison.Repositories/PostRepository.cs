@@ -261,23 +261,17 @@ public class PostRepository : IPostRepository {
     }
 
     public void AnonymizeObservations(string authorName) {
-        Console.WriteLine($"Looking for author: {authorName}");
 
         var author = _context.Authors.FirstOrDefault(a => a.Name == authorName);
 
         if (author == null) {
-            Console.WriteLine("Author not found!");
             return;
         }
-
-        Console.WriteLine($"Author found: {author.Name}");
 
         author.Name = "Deleted user";
         author.Email = string.Empty;
 
         _context.SaveChanges();
-
-        Console.WriteLine("Author changes saved.");
     }
 
     public List<CommentDTO>? GetCommentsByAuthor(string authorName) {
