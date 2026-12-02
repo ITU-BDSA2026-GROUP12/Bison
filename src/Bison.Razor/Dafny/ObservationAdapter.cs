@@ -1,6 +1,7 @@
 using BisonObservation = Bison.Core.Model.Observation;
 
 namespace DafnyAdapters;
+
 //wraps a bison observation so that it can be used by the dafny filter
 public class ObservationAdapter
 {

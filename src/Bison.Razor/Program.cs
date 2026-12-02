@@ -27,9 +27,17 @@ if (string.IsNullOrEmpty(dbPath)) {
     if (!string.IsNullOrEmpty(home) &&
         (home.Contains("home", StringComparison.OrdinalIgnoreCase))) {
         dbPath = Path.Combine(home, "data", "bison-ef.db");
+
+        Console.WriteLine("___________________________________________________________");
+        Console.WriteLine($"BISONDBPATH not set, using home path: {dbPath}");
     } else {
         dbPath = Path.Combine(Path.GetTempPath(), "bison-ef.db");
+        Console.WriteLine("___________________________________________________________");
+        Console.WriteLine($"BISONDBPATH not set, using temp path: {dbPath}");
     }
+} else {
+    Console.WriteLine("___________________________________________________________");
+    Console.WriteLine($"BISONDBPATH set, using path: {dbPath}");
 }
 
 builder.Services.AddDbContext<BisonDBContext>(options => options.UseSqlite($"Data Source={dbPath}"));

@@ -1,4 +1,4 @@
-using Bison.Razor.Model;
+using Bison.Core.Model;
 using DafnyAdapters;
 
 namespace Dafny.Tests;
