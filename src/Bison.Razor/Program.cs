@@ -1,10 +1,11 @@
-using Bison.Infrastructure.Repositories;
-using Bison.Infrastructure.Database;
-using Bison.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
+
 using Bison.Razor.Areas.Identity;
+using Bison.Infrastructure.Database;
+using Bison.Infrastructure.Repositories;
+using Bison.Infrastructure.Services;
+using DafnyAdapters;
 
 var builder = WebApplication.CreateBuilder(args);
 
