@@ -4,6 +4,7 @@ using Bison.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
+using Bison.Razor.Areas.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,18 +20,14 @@ builder.Services.AddSession();
 // Use BISONDBPATH if provided, otherwise store the EF Core SQLite database in the system temp directory.
 var dbPath = Environment.GetEnvironmentVariable("BISONDBPATH");
 
-if (string.IsNullOrEmpty(dbPath))
-{
+if (string.IsNullOrEmpty(dbPath)) {
     var home = Environment.GetEnvironmentVariable("HOME");
 
     // Azure App Service sets HOME to something like C:\home
     if (!string.IsNullOrEmpty(home) &&
-        (home.Contains("home", StringComparison.OrdinalIgnoreCase)))
-    {
+        (home.Contains("home", StringComparison.OrdinalIgnoreCase))) {
         dbPath = Path.Combine(home, "data", "bison-ef.db");
-    }
-    else
-    {
+    } else {
         dbPath = Path.Combine(Path.GetTempPath(), "bison-ef.db");
     }
 }
@@ -43,7 +40,8 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options => {
     options.Password.RequireUppercase = false;
     options.Password.RequireDigit = false;
 })
-.AddEntityFrameworkStores<BisonDBContext>();
+.AddEntityFrameworkStores<BisonDBContext>()
+.AddSignInManager<BisonSignInManager>();
 
 builder.Services.AddScoped<IObservationService, ObservationService>();
 builder.Services.AddScoped<IPostRepository, PostRepository>();
@@ -115,6 +113,29 @@ using (var scope = app.Services.CreateScope()) {
         if (!licenseColumnExists) {
             context.Database.ExecuteSqlRaw(
                 "ALTER TABLE Posts ADD COLUMN License TEXT NULL;"
+            );
+        }
+
+        //check whether the IsDeleted column exists.
+        bool isDeletedColumnExists = false;
+
+        using (var deletedCommand = connection.CreateCommand()) {
+            deletedCommand.CommandText = "PRAGMA table_info('AspNetUsers');";
+
+            using var deletedReader = deletedCommand.ExecuteReader();
+
+            while (deletedReader.Read()) {
+                if (deletedReader.GetString(1) == "IsDeleted") {
+                    isDeletedColumnExists = true;
+                    break;
+                }
+            }
+        }
+
+        //add the IsDeleted column if it does not exist.
+        if (!isDeletedColumnExists) {
+            context.Database.ExecuteSqlRaw(
+                "ALTER TABLE AspNetUsers ADD COLUMN IsDeleted INTEGER NOT NULL DEFAULT 0;"
             );
         }
 

@@ -9,6 +9,26 @@
 <div>
     <h2> @routeName's Observations </h2>
 
+    <button type="button" onclick="document.getElementById('forgetMeDialog').showModal()">
+        Forget me!
+    </button>
+    <dialog id="forgetMeDialog">
+        <h3>Are you sure you want to delete your account?</h3>
+        <form method="post" asp-page-handler="ForgetMe">
+            <input type="checkbox" id="keepObservations" name="keepObservations" value="true">
+            <label for="keepObservations">
+                Keep my observations up anonymously
+            </label>
+            <br />
+            <button type="button" onclick="document.getElementById('forgetMeDialog').close()">
+                Cancel
+            </button>
+            <button type="submit">
+                Confirm
+            </button>
+        </form>
+    </dialog>
+
     @if (User.Identity.IsAuthenticated == true)
     {
         <div class="observationbox">
@@ -59,15 +79,11 @@
                             @if (User.Identity?.Name == ob.Author)
                             {
                                 <form method="post" class="pin-form">
-                                    <input type="hidden"
-                                        name="id"
-                                        value="@ob.ObservationId" />
+                                    <input type="hidden" name="id" value="@ob.ObservationId" />
 
-                                    <button asp-page-handler="TogglePin"
-                                        type="submit"
-                                        class="pin-button"
-                                        style="float:right;border:none;background:none;padding:0;"
-                                        title="@(ob.IsPinned ? "Unpin observation" : "Pin observation")">
+                                    <button asp-page-handler="TogglePin" type="submit" class="pin-button"
+                                            style="float:right;border:none;background:none;padding:0;"
+                                            title="@(ob.IsPinned ? "Unpin observation" : "Pin observation")">
                                         📌
                                     </button>
                                 </form>

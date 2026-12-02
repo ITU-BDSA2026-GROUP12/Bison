@@ -2,15 +2,20 @@
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Bison.Infrastructure.DTOs;
 using Bison.Infrastructure.Services;
+using Microsoft.AspNetCore.Identity;
 
 namespace Bison.Razor.Pages;
 
 public class UserTimelineModel : PageModel {
     private readonly IObservationService _service;
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly SignInManager<ApplicationUser> _signInManager;
     public List<ObservationDTO>? Observations { get; set; }
 
-    public UserTimelineModel(IObservationService service) {
+    public UserTimelineModel(IObservationService service, UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager) {
         _service = service;
+        _userManager = userManager;
+        _signInManager = signInManager;
     }
 
     // this method gets called everytime a person sends a http get request
@@ -19,6 +24,31 @@ public class UserTimelineModel : PageModel {
         Observations = _service.GetObservationsFromAuthor(author, page);
         return Page();
     }
+
+    //This method is for when user wishes to delete their account
+    public async Task<IActionResult> OnPostForgetMeAsync(bool keepObservations) {
+        var user = await _userManager.GetUserAsync(User);
+
+        if (user == null) {
+            return Unauthorized();
+        }
+
+        if (keepObservations == true) {
+            if (string.IsNullOrEmpty(user.UserName)) {
+                return BadRequest();
+            }
+            _service.AnonymizeObservations(user.UserName);
+        }
+        user.IsDeleted = true;
+        var result = await _userManager.UpdateAsync(user);
+        if (result.Succeeded == false) {
+            return BadRequest();
+        }
+
+        await _signInManager.SignOutAsync();
+        return RedirectToPage("Public");
+    }
+
 
     [BindProperty]
 
@@ -36,18 +66,16 @@ public class UserTimelineModel : PageModel {
     [BindProperty]
     public string? License { get; set; }
 
-    public IActionResult OnPostTogglePin(int id)
-{
-    if (User.Identity?.Name == null)
-    {
+    public IActionResult OnPostTogglePin(int id) {
+        if (User.Identity?.Name == null) {
+            return RedirectToPage();
+        }
+
+        _service.TogglePinnedObservation(
+            User.Identity.Name,
+            id
+        );
+
         return RedirectToPage();
     }
-
-    _service.TogglePinnedObservation(
-        User.Identity.Name,
-        id
-    );
-
-    return RedirectToPage();
-}
 }

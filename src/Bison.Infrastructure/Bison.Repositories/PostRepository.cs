@@ -193,13 +193,11 @@ public class PostRepository : IPostRepository {
             .Include(o => o.Author)
             .FirstOrDefault(o => o.PostId == observationId);
 
-        if (observation == null)
-        {
+        if (observation == null) {
             return;
         }
 
-        if (observation.Author.Name != author)
-        {
+        if (observation.Author.Name != author) {
             return;
         }
 
@@ -260,6 +258,20 @@ public class PostRepository : IPostRepository {
             author.Name,
             author.Email
         );
+    }
+
+    public void AnonymizeObservations(string authorName) {
+
+        var author = _context.Authors.FirstOrDefault(a => a.Name == authorName);
+
+        if (author == null) {
+            return;
+        }
+
+        author.Name = "Deleted user";
+        author.Email = string.Empty;
+
+        _context.SaveChanges();
     }
 
     public List<CommentDTO>? GetCommentsByAuthor(string authorName) {

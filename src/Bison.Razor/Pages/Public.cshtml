@@ -99,7 +99,14 @@
                 <li>
                     <p>
                         <strong>
-                            <a href="/@obs.Author">@obs.Author</a>
+                            @if (obs.Author == "Deleted user")
+                            {
+                                @obs.Author
+                            }
+                            else
+                            {
+                                <a href="/@obs.Author">@obs.Author</a>
+                            }
                         </strong>
                         <a href="/ob/@obs.ObservationId">
                             @obs.Message
