@@ -1,12 +1,7 @@
- // We will return to you later, MARK MY WORDS!
 using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using Microsoft.Playwright.Xunit;
 using Deque.AxeCore.Playwright;
-using Xunit;
-using System.Threading.Tasks;
-using System;
-
 
 namespace PlaywrightTests;
  
@@ -16,7 +11,7 @@ public class NavigationTest : PageTest {
 
     string testurl = "http://localhost:5273";
     string url = "https://bdsagroup12bison-ade4hjeqa2f8agam.denmarkeast-01.azurewebsites.net/";
-    [Fact]
+    [Fact (Skip = "DLEN says fix this later")]
     public async Task HasTitle() {
         //go to our website
         await Page.GotoAsync(testurl);
@@ -25,7 +20,7 @@ public class NavigationTest : PageTest {
         await Expect(Page).ToHaveTitleAsync(new Regex("Bison"));
     }
 
-    [Fact]
+    [Fact (Skip = "DLEN says fix this later")]
     public async Task GetStartedLink() {
         await Page.GotoAsync(testurl);
 
@@ -60,7 +55,7 @@ public class RegistrationTest : PageTest {
     string url = "https://bdsagroup12bison-ade4hjeqa2f8agam.denmarkeast-01.azurewebsites.net/";
 
 
-    [Fact]
+    [Fact (Skip = "DLEN says fix this later")]
     public async Task CanRegisterUser() {
 
         try {

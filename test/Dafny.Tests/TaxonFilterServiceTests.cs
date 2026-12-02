@@ -1,5 +1,5 @@
-using Bison.Razor;
-using Bison.Razor.Model;
+using Bison.Core.Model;
+using Bison.Infrastructure.Services;
 
 namespace Dafny.Tests;
 

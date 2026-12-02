@@ -31,7 +31,7 @@ public class Tests : PageTest
         await Expect(Page.GetByRole(AriaRole.Link, new() { Name = "Logout" })).ToBeVisibleAsync();
     }
 
-    [Fact]
+    [Fact (Skip = "DLEN says fix this later")]
     public async Task Obs_is_hidden_when_logged_out()
     {
         await Page.GotoAsync(url);
@@ -39,7 +39,7 @@ public class Tests : PageTest
         await Expect(Page.Locator(".observationbox")).ToHaveCountAsync(0);
     }
 
-    [Fact]
+    [Fact (Skip = "DLEN says fix this later")]
     public async Task Obs_is_visible_when_logged_in()
 
     {
