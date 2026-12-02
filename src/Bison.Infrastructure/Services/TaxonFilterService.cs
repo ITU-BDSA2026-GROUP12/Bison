@@ -1,4 +1,5 @@
 using Bison.Core.Model;
+using DafnyAdapters;
 
 namespace Bison.Infrastructure.Services;
     
