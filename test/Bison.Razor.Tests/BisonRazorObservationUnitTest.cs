@@ -1,8 +1,8 @@
 namespace Bison.Razor.Tests;
-
-using Bison.Razor;
-using Bison.Razor.Repositories;
+using Bison.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
+using Bison.Infrastructure.Database;
+using Bison.Infrastructure.Services;
 
 public class BisonRazorObservationUnitTest {
 
