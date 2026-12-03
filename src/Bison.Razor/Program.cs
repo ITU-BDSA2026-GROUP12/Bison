@@ -1,8 +1,11 @@
-using Bison.Razor;
-using Bison.Razor.Repositories;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
+
+using Bison.Razor.Areas.Identity;
+using Bison.Infrastructure.Database;
+using Bison.Infrastructure.Repositories;
+using Bison.Infrastructure.Services;
+using DafnyAdapters;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,18 +19,38 @@ builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession();
 
 // Use BISONDBPATH if provided, otherwise store the EF Core SQLite database in the system temp directory.
-var dbPath = Environment.GetEnvironmentVariable("BISONDBPATH") ?? Path.Combine(Path.GetTempPath(), "bison-ef.db");
+var dbPath = Environment.GetEnvironmentVariable("BISONDBPATH");
+
+if (string.IsNullOrEmpty(dbPath)) {
+    var home = Environment.GetEnvironmentVariable("HOME");
+
+    // Azure App Service sets HOME to something like C:\home
+    if (!string.IsNullOrEmpty(home) &&
+        (home.Contains("home", StringComparison.OrdinalIgnoreCase))) {
+        dbPath = Path.Combine(home, "data", "bison-ef.db");
+
+        Console.WriteLine("___________________________________________________________");
+        Console.WriteLine($"BISONDBPATH not set, using home path: {dbPath}");
+    } else {
+        dbPath = Path.Combine(Path.GetTempPath(), "bison-ef.db");
+        Console.WriteLine("___________________________________________________________");
+        Console.WriteLine($"BISONDBPATH not set, using temp path: {dbPath}");
+    }
+} else {
+    Console.WriteLine("___________________________________________________________");
+    Console.WriteLine($"BISONDBPATH set, using path: {dbPath}");
+}
 
 builder.Services.AddDbContext<BisonDBContext>(options => options.UseSqlite($"Data Source={dbPath}"));
 
-builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
-{
+builder.Services.AddDefaultIdentity<ApplicationUser>(options => {
     options.SignIn.RequireConfirmedAccount = true;
     options.Password.RequireNonAlphanumeric = false;
     options.Password.RequireUppercase = false;
     options.Password.RequireDigit = false;
 })
-.AddEntityFrameworkStores<BisonDBContext>();
+.AddEntityFrameworkStores<BisonDBContext>()
+.AddSignInManager<BisonSignInManager>();
 
 builder.Services.AddScoped<IObservationService, ObservationService>();
 builder.Services.AddScoped<IPostRepository, PostRepository>();
@@ -45,8 +68,7 @@ builder.Services.AddAuthentication()
 var app = builder.Build();
 
 // Ensure the database exists, then seed it with the example data from DbInitializer.
-using (var scope = app.Services.CreateScope())
-{
+using (var scope = app.Services.CreateScope()) {
     var context = scope.ServiceProvider.GetRequiredService<BisonDBContext>();
 
     context.Database.EnsureCreated();
@@ -79,8 +101,54 @@ using (var scope = app.Services.CreateScope())
         if (!pictureColumnExists) {
             context.Database.ExecuteSqlRaw("ALTER TABLE Posts ADD COLUMN PictureUrl TEXT NULL;");
         }
-    }
-    finally {
+
+        //check whether the License column exists.
+        bool licenseColumnExists = false;
+
+        using (var licenseCommand = connection.CreateCommand()) {
+            licenseCommand.CommandText = "PRAGMA table_info('Posts');";
+
+            using var licenseReader = licenseCommand.ExecuteReader();
+
+            while (licenseReader.Read()) {
+                if (licenseReader.GetString(1) == "License") {
+                    licenseColumnExists = true;
+                    break;
+                }
+            }
+        }
+
+        //add the License column if it does not exist.
+        if (!licenseColumnExists) {
+            context.Database.ExecuteSqlRaw(
+                "ALTER TABLE Posts ADD COLUMN License TEXT NULL;"
+            );
+        }
+
+        //check whether the IsDeleted column exists.
+        bool isDeletedColumnExists = false;
+
+        using (var deletedCommand = connection.CreateCommand()) {
+            deletedCommand.CommandText = "PRAGMA table_info('AspNetUsers');";
+
+            using var deletedReader = deletedCommand.ExecuteReader();
+
+            while (deletedReader.Read()) {
+                if (deletedReader.GetString(1) == "IsDeleted") {
+                    isDeletedColumnExists = true;
+                    break;
+                }
+            }
+        }
+
+        //add the IsDeleted column if it does not exist.
+        if (!isDeletedColumnExists) {
+            context.Database.ExecuteSqlRaw(
+                "ALTER TABLE AspNetUsers ADD COLUMN IsDeleted INTEGER NOT NULL DEFAULT 0;"
+            );
+        }
+
+    } finally {
         // Always close the connection, even if an error occurs.
         connection.Close();
     }
@@ -89,8 +157,7 @@ using (var scope = app.Services.CreateScope())
 }
 
 // Configure the HTTP request pipeline.
-if (!app.Environment.IsDevelopment())
-{
+if (!app.Environment.IsDevelopment()) {
     app.UseExceptionHandler("/Error");
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
@@ -113,6 +180,5 @@ app.MapRazorPages();
 app.Run();
 
 //Needed for Razor pages integration tests to locate the program
-public partial class Program
-{
+public partial class Program {
 }
