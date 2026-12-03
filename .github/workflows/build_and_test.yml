@@ -24,12 +24,12 @@ jobs:
       run: dafny --version
     - name: Verify Dafny code
       run: |
-        dafny verify src/Bison.Razor/Dafny/WrappedModule.dfy \
+        dafny verify src/Bison.Infrastructure/Dafny/WrappedModule.dfy \
           --verify-included-files
     - name: Generate C# from Dafny
       run: |
-        dafny translate cs src/Bison.Razor/Dafny/WrappedModule.dfy \
-          --output src/Bison.Razor/Dafny/WrappedModule.cs \
+        dafny translate cs src/Bison.Infrastructure/Dafny/WrappedModule.dfy \
+          --output src/Bison.Infrastructure/Dafny/WrappedModule.cs \
           --verify-included-files \
           --allow-warnings 
 
