@@ -33,14 +33,23 @@ public class UserTimelineModel : PageModel {
             return Unauthorized();
         }
 
-        if (keepObservations == true) {
-            if (string.IsNullOrEmpty(user.UserName)) {
-                return BadRequest();
-            }
-            _service.AnonymizeObservations(user.UserName);
+        if (string.IsNullOrEmpty(user.UserName)) {
+            return BadRequest();
         }
-        user.IsDeleted = true;
-        var result = await _userManager.UpdateAsync(user);
+
+        IdentityResult result;
+        if (keepObservations == true) {
+            _service.AnonymizeObservations(user.UserName);
+
+            user.IsDeleted = true;
+            result = await _userManager.UpdateAsync(user);
+
+        } else {
+            _service.DeleteObservations(user.UserName);
+
+            result = await _userManager.DeleteAsync(user);
+        }
+
         if (result.Succeeded == false) {
             return BadRequest();
         }

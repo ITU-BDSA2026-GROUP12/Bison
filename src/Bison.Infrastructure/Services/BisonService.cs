@@ -19,6 +19,7 @@ public interface IObservationService {
     public void PostProposal(string author, int observationId, int taxonId, string message);
     public void TogglePinnedObservation(string author, int observationId);
     void AnonymizeObservations(string authorName);
+    void DeleteObservations(string authorName);
 }
 
 public class ObservationService : IObservationService {
@@ -52,6 +53,10 @@ public class ObservationService : IObservationService {
     }
     public void AnonymizeObservations(string authorName) {
         _repository.AnonymizeObservations(authorName);
+    }
+
+    public void DeleteObservations(string authorName) {
+        _repository.DeleteObservations(authorName);
     }
 
     public void TogglePinnedObservation(string author, int observationId) {
