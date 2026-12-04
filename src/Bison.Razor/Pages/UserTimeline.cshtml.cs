@@ -37,6 +37,11 @@ public class UserTimelineModel : PageModel {
             return BadRequest();
         }
 
+        var routeName = HttpContext.GetRouteValue("author")?.ToString();
+        if (routeName != user.UserName) {
+            return Forbid();
+        }
+
         IdentityResult result;
         if (keepObservations == true) {
             _service.AnonymizeObservations(user.UserName);
