@@ -4,25 +4,26 @@ using Microsoft.Playwright.Xunit;
 using Deque.AxeCore.Playwright;
 
 namespace PlaywrightTests;
- 
+
 
 //Verify our website has expected title
 public class NavigationTest : PageTest {
 
     string testurl = "http://localhost:5273";
     string url = "https://bdsagroup12bison-ade4hjeqa2f8agam.denmarkeast-01.azurewebsites.net/";
-    [Fact (Skip = "DLEN says fix this later")]
+
+    [Fact]
     public async Task HasTitle() {
         //go to our website
-        await Page.GotoAsync(testurl);
+        await Page.GotoAsync(url);
 
         //Title should include Bison
         await Expect(Page).ToHaveTitleAsync(new Regex("Bison"));
     }
 
-    [Fact (Skip = "DLEN says fix this later")]
+    [Fact]
     public async Task GetStartedLink() {
-        await Page.GotoAsync(testurl);
+        await Page.GotoAsync(url);
 
         //click the get Login link.
         await Page.GetByRole(AriaRole.Link, new() { Name = "Login" }).ClickAsync();
@@ -36,7 +37,7 @@ public class NavigationTest : PageTest {
 public class AccessibilityTest : PageTest {
     string testurl = "http://localhost:5273";
     string url = "https://bdsagroup12bison-ade4hjeqa2f8agam.denmarkeast-01.azurewebsites.net/";
-    [Fact (Skip ="Skipped because of no landmark, since we use div inside our cshtml. We should use nav intead. Tbh its no big deal")]
+    [Fact(Skip = "Skipped because of no landmark, since we use div inside our cshtml. We should use nav intead. Tbh its no big deal")]
 
     public async Task WebsiteHasNoAccessibilityViolations() {
         await Page.GotoAsync(url);
@@ -55,12 +56,12 @@ public class RegistrationTest : PageTest {
     string url = "https://bdsagroup12bison-ade4hjeqa2f8agam.denmarkeast-01.azurewebsites.net/";
 
 
-    [Fact (Skip = "DLEN says fix this later")]
+    [Fact(Skip = "Awaiting deployment of the Forget Me button for test user cleanup.")]
     public async Task CanRegisterUser() {
 
         try {
             //go to our website
-            await Page.GotoAsync($"{testurl}/Identity/Account/Register");
+            await Page.GotoAsync($"{url.TrimEnd('/')}/Identity/Account/Register");
 
             string email = $"test-{Guid.NewGuid():N}@itu.dk";
 
@@ -81,10 +82,7 @@ public class RegistrationTest : PageTest {
             await Expect(Page.GetByText("Thank you for confirming your email.")).ToBeVisibleAsync();
 
         } finally {
-
-            //remove test user from database
-            //I'm not sure how to do this, but I'm guessing we'll implement it soon and then I'll add it here
-            //Until I know what to do, as long as the test has succeeded, I made it skippable.
+            //remove test user from database. To be continued 
         }
     }
 
@@ -92,14 +90,15 @@ public class RegistrationTest : PageTest {
 
 //verify an existing user can log in
 public class LoginTest : PageTest {
-    string testurl = "http://localhost:5273";
+    //string testurl = "http://localhost:5273";
     string url = "https://bdsagroup12bison-ade4hjeqa2f8agam.denmarkeast-01.azurewebsites.net/";
 
-    [Fact (Skip = "later")]
+    [Fact]
     public async Task UserCanLogIn() {
 
         //go to our website
-        await Page.GotoAsync($"{testurl}/Identity/Account/Login");
+        //await Page.GotoAsync($"{testurl}/Identity/Account/Login");
+        await Page.GotoAsync(url);
 
         string email = "TestUser@itu.dk";
 
