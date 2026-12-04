@@ -27,6 +27,7 @@ public class UserTimelineModel : PageModel {
 
     //This method is for when user wishes to delete their account
     public async Task<IActionResult> OnPostForgetMeAsync(bool keepObservations) {
+        //retrieve currently authenticated user
         var user = await _userManager.GetUserAsync(User);
 
         if (user == null) {
@@ -37,19 +38,22 @@ public class UserTimelineModel : PageModel {
             return BadRequest();
         }
 
+        //ensure that users can only delete themselves and not other users
         var routeName = HttpContext.GetRouteValue("author")?.ToString();
         if (routeName != user.UserName) {
             return Forbid();
         }
 
         IdentityResult result;
+
+        //soft deletion: preserves observations anonymously and mark account as deleted.
         if (keepObservations == true) {
             _service.AnonymizeObservations(user.UserName);
-
             user.IsDeleted = true;
             result = await _userManager.UpdateAsync(user);
 
         } else {
+            //hard deletion: user gets completely removed.
             _service.DeleteObservations(user.UserName);
 
             result = await _userManager.DeleteAsync(user);
@@ -59,6 +63,7 @@ public class UserTimelineModel : PageModel {
             return BadRequest();
         }
 
+        //sign out user after successful account deletion.
         await _signInManager.SignOutAsync();
         return RedirectToPage("Public");
     }
