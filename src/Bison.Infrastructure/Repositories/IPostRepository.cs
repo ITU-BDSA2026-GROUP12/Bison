@@ -24,4 +24,5 @@ public interface IPostRepository {
     public void PostProposal(string author, int observationId, int taxonId, string message, DateTime timestamp);
     void TogglePinnedObservation(string author, int observationId);
     void AnonymizeObservations(string authorName);
+    void DeleteObservations(string authorName);
 }

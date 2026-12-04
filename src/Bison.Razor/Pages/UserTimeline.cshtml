@@ -9,27 +9,30 @@
 <div>
     <h2> @routeName's Observations </h2>
 
-    <button type="button" onclick="document.getElementById('forgetMeDialog').showModal()">
-        Forget me!
-    </button>
-    <dialog id="forgetMeDialog">
-        <h3>Are you sure you want to delete your account?</h3>
-        <form method="post" asp-page-handler="ForgetMe">
-            <input type="checkbox" id="keepObservations" name="keepObservations" value="true">
-            <label for="keepObservations">
-                Keep my observations up anonymously
-            </label>
-            <br />
-            <button type="button" onclick="document.getElementById('forgetMeDialog').close()">
-                Cancel
-            </button>
-            <button type="submit">
-                Confirm
-            </button>
-        </form>
-    </dialog>
+    @if (User.Identity?.IsAuthenticated == true && User.Identity.Name == routeName?.ToString())
+    {
+        <button type="button" onclick="document.getElementById('forgetMeDialog').showModal()">
+            Forget me!
+        </button>
+        <dialog id="forgetMeDialog">
+            <h3>Are you sure you want to delete your account?</h3>
+            <form method="post" asp-page-handler="ForgetMe">
+                <input type="checkbox" id="keepObservations" name="keepObservations" value="true">
+                <label for="keepObservations">
+                    Keep my observations up anonymously
+                </label>
+                <br />
+                <button type="button" onclick="document.getElementById('forgetMeDialog').close()">
+                    Cancel
+                </button>
+                <button type="submit">
+                    Confirm
+                </button>
+            </form>
+        </dialog>
+    }
 
-    @if (User.Identity.IsAuthenticated == true)
+    @if (User.Identity?.IsAuthenticated == true)
     {
         <div class="observationbox">
             <h3>What did you see, @(User.Identity.Name)?</h3>

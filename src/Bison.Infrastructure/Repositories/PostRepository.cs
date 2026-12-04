@@ -3,6 +3,7 @@ using Bison.Core.Model;
 using Microsoft.EntityFrameworkCore;
 using Bison.Infrastructure.DTOs;
 using Bison.Infrastructure.Database;
+using Microsoft.AspNetCore.Identity;
 
 namespace Bison.Infrastructure.Repositories;
 
@@ -272,6 +273,34 @@ public class PostRepository : IPostRepository {
         author.Email = string.Empty;
 
         _context.SaveChanges();
+    }
+
+    public void DeleteObservations(string authorName) {
+        var author = _context.Authors.FirstOrDefault(a => a.Name == authorName);
+
+        if (author == null) {
+            return;
+        }
+
+        var observations = _context.Observations.Where(o => o.AuthorId == author.AuthorId).ToList();
+        var observationIds = observations.Select(o => o.PostId).ToList();
+
+
+        var proposals = _context.Proposals
+        .Where(p => p.AuthorId == author.AuthorId || observationIds.Contains(p.ObservationId)).ToList();
+
+
+        var comments = _context.Comments
+        .Where(c => c.AuthorId == author.AuthorId || observationIds.Contains(c.ObservationId)).ToList();
+
+        _context.RemoveRange(proposals);
+        _context.RemoveRange(comments);
+        _context.RemoveRange(observations);
+        _context.Remove(author);
+
+        _context.SaveChanges();
+
+
     }
 
     public List<CommentDTO>? GetCommentsByAuthor(string authorName) {
