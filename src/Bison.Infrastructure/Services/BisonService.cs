@@ -1,6 +1,7 @@
 using Bison.Core.Model;
 using Bison.Infrastructure.DTOs;
 using Bison.Infrastructure.Repositories;
+using Microsoft.VisualBasic;
 
 namespace Bison.Infrastructure.Services;
 
@@ -26,6 +27,7 @@ public class ObservationService : IObservationService {
     private readonly IPostRepository _repository;
 
     private readonly ITaxonFilterService _taxonFilter;
+    private DateTime danishTime = DateTime.UtcNow.AddHours(1);
 
     public ObservationService(IPostRepository repository, ITaxonFilterService? taxonFilter = null) {
         _repository = repository;
@@ -33,7 +35,7 @@ public class ObservationService : IObservationService {
     }
 
     public void CreateObervation(string author, string message, string License) {
-        _repository.CreateObservation(author, message, DateTime.UtcNow, License);
+        _repository.CreateObservation(author, message, danishTime, License);
     }
 
     public List<ObservationDTO> GetObservations(int page) {
@@ -41,11 +43,11 @@ public class ObservationService : IObservationService {
     }
 
     public void PostComment(string author, int observationId, string message) {
-        _repository.PostComment(author, observationId, message, DateTime.UtcNow);
+        _repository.PostComment(author, observationId, message, danishTime);
     }
 
     public void PostProposal(string author, int observationId, int taxonId, string message) {
-        _repository.PostProposal(author, observationId, taxonId, message, DateTime.UtcNow);
+        _repository.PostProposal(author, observationId, taxonId, message, danishTime);
     }
 
     public List<ObservationDTO> GetObservationsFromAuthor(string author, int page) {
