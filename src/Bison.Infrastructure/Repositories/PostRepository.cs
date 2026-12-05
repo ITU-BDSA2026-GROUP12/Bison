@@ -261,6 +261,7 @@ public class PostRepository : IPostRepository {
         );
     }
 
+    //anonymize author but preserve their posts
     public void AnonymizeObservations(string authorName) {
 
         var author = _context.Authors.FirstOrDefault(a => a.Name == authorName);
@@ -275,6 +276,7 @@ public class PostRepository : IPostRepository {
         _context.SaveChanges();
     }
 
+    //delete author and their posts
     public void DeleteObservations(string authorName) {
         var author = _context.Authors.FirstOrDefault(a => a.Name == authorName);
 
@@ -282,17 +284,17 @@ public class PostRepository : IPostRepository {
             return;
         }
 
+        //Retrieve author's observations and IDs
         var observations = _context.Observations.Where(o => o.AuthorId == author.AuthorId).ToList();
         var observationIds = observations.Select(o => o.PostId).ToList();
 
-
+        //Find comments and proposals made by the author or associated with author's observation
         var proposals = _context.Proposals
         .Where(p => p.AuthorId == author.AuthorId || observationIds.Contains(p.ObservationId)).ToList();
-
-
         var comments = _context.Comments
         .Where(c => c.AuthorId == author.AuthorId || observationIds.Contains(c.ObservationId)).ToList();
 
+        //mark posts for deletion before removing
         _context.RemoveRange(proposals);
         _context.RemoveRange(comments);
         _context.RemoveRange(observations);

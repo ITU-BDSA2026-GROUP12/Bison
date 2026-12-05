@@ -9,6 +9,7 @@
 <div>
     <h2> @routeName's Observations </h2>
 
+    @*if user is authenticated and they're on their own account, the 'Forget me' button will appear*@
     @if (User.Identity?.IsAuthenticated == true && User.Identity.Name == routeName?.ToString())
     {
         <button type="button" onclick="document.getElementById('forgetMeDialog').showModal()">
