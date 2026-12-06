@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 using Bison.Infrastructure.Services;
+using Bison.Core.Model;
 
 using System.ComponentModel.DataAnnotations;
 
@@ -37,10 +38,26 @@ public class MakeObservationModel : PageModel {
     [BindProperty]
     public string? License { get; set; }
 
-    public void OnGet() {}
+    public List<Taxon> Taxons { get; set; } = new();
 
+    [BindProperty]
+    public int? AuthorTaxonId { get; set; }
+
+    public void OnGet() {
+        Taxons = _service.GetTaxons();
+    }
+    
     // What happens once an individual decides to post their observation
      public async Task<IActionResult> OnPostAsync() {
+        Taxons = _service.GetTaxons();
+
+        if (AuthorTaxonId.HasValue && !Taxons.Any(t => t.TaxonId == AuthorTaxonId.Value && !string.IsNullOrWhiteSpace(t.VernacularName))) {
+            ModelState.AddModelError(
+                nameof(AuthorTaxonId),
+                "Please select a valid taxon."
+            );
+        }
+        
         string? extension = null;
 
         if (Image != null) {
@@ -98,7 +115,8 @@ public class MakeObservationModel : PageModel {
                 User.Identity!.Name!,
                 description,
                 Image == null ? null : License,
-                pictureUrl
+                pictureUrl,
+                AuthorTaxonId
             );
         }
         catch {

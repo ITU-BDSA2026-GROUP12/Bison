@@ -15,12 +15,13 @@ public interface IObservationService {
     public List<Taxon> GetTaxons();
     public AuthorDTO? GetAuthor(string authorName);
     int GetTimelineObservationCount(int? taxonId = null, string? author = null);
-    public void CreateObervation(string author, string message, string? License, string? pictureUrl = null);
+    public void CreateObervation(string author, string message, string? License, string? pictureUrl = null, int? taxonId = null);
     public void PostComment(string author, int observationId, string message);
     public void PostProposal(string author, int observationId, int taxonId, string message);
     public void TogglePinnedObservation(string author, int observationId);
     void AnonymizeObservations(string authorName);
     void DeleteObservations(string authorName);
+    bool UpdateObservationTaxon(string author, int observationId, int? taxonId);
 }
 
 public class ObservationService : IObservationService {
@@ -34,8 +35,8 @@ public class ObservationService : IObservationService {
         _taxonFilter = taxonFilter ?? new TaxonFilterService();
     }
 
-    public void CreateObervation(string author, string message, string? License, string? pictureUrl = null) {
-        _repository.CreateObservation(author, message, danishTime, License, pictureUrl);
+    public void CreateObervation(string author, string message, string? License, string? pictureUrl = null, int? taxonId = null) {
+        _repository.CreateObservation(author, message, danishTime, License, pictureUrl, taxonId);
     }
 
     public List<ObservationDTO> GetObservations(int page) {
@@ -65,6 +66,10 @@ public class ObservationService : IObservationService {
         _repository.TogglePinnedObservation(author, observationId);
     }
 
+    public bool UpdateObservationTaxon(string author, int observationId, int? taxonId) {
+        return _repository.UpdateObservationTaxon(author, observationId, taxonId);
+    }
+
     // Collects all information needed for the observation page.
     public ObservationDetailsDTO? GetObservationDetails(int observationId) {
         //get observation from repository
@@ -87,7 +92,8 @@ public class ObservationService : IObservationService {
             commentDTOs,
             proposalDTOs,
             observation.PictureUrl,
-            observation.License
+            observation.License,
+            observation.AuthorTaxonId
         );
     }
 
@@ -137,7 +143,8 @@ public class ObservationService : IObservationService {
                 o.TimeStamp.ToString(),
                 o.PictureUrl,
                 o.License,
-                o.IsPinned
+                o.IsPinned,
+                o.Taxon?.TaxonId
             ))
             .ToList();
     }

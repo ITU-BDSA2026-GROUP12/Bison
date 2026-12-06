@@ -20,17 +20,14 @@ public class ObservationDetailsModel : PageModel
         _service = service;
     }
 
-    public IActionResult OnGet(int? id)
-    {
-        if (id == null)
-        {
+    public IActionResult OnGet(int? id) {
+        if (id == null) {
             return Redirect("/");
         }
 
         Observation = _service.GetObservationDetails(id.Value);
 
-        if (Observation == null)
-        {
+        if (Observation == null) {
             return NotFound();
         }
 
@@ -38,6 +35,9 @@ public class ObservationDetailsModel : PageModel
 
         // Get taxa for the dropdown.
         Taxons = _service.GetTaxons();
+        
+        // Get the AuthorTaxonId.
+        AuthorTaxonId = Observation.AuthorTaxonId;
 
         return Page();
     }
@@ -51,13 +51,31 @@ public class ObservationDetailsModel : PageModel
     [BindProperty]
     public int SelectedTaxonId { get; set; }
 
-    public ActionResult OnPostComment() {
+    [BindProperty]
+    public int? AuthorTaxonId { get; set; }
+
+    public string? AuthorTaxonName {
+        get {
+            if (Observation?.AuthorTaxonId == null) {
+                return null;
+            }
+
+            var taxon = Taxons.FirstOrDefault(
+                t => t.TaxonId == Observation.AuthorTaxonId
+            );
+
+            return taxon?.VernacularName
+                ?? taxon?.DwcTaxonId
+                ?? "Unknown taxon";
+        }
+    }
+
+    public bool IsObservationAuthor => User.Identity?.IsAuthenticated == true && User.Identity.Name == Observation?.Author;
+
+    public IActionResult OnPostComment() {
 
         if (!ModelState.IsValid) {
-            Observation = _service.GetObservationDetails(ObservationId);
-            Taxons = _service.GetTaxons();
-
-            return Page();
+            return OnGet(ObservationId);
         }
 
         _service.PostComment(User.Identity!.Name!, ObservationId, Description);
@@ -65,17 +83,13 @@ public class ObservationDetailsModel : PageModel
         return RedirectToPage(new { id = ObservationId });
     }
 
-    public ActionResult OnPostProposal() {
+    public IActionResult OnPostProposal() {
 
         //a bit messy way to get rid of Description from ModelState.
         //But it's better than making Description nullable in my opinion.
         ModelState.Remove(nameof(Description));
         if (!ModelState.IsValid) {
-
-            Observation = _service.GetObservationDetails(ObservationId);
-            Taxons = _service.GetTaxons();
-
-            return Page();
+            return OnGet(ObservationId);
         }
 
         _service.PostProposal(User.Identity!.Name!, ObservationId, SelectedTaxonId, string.Empty);
@@ -83,4 +97,47 @@ public class ObservationDetailsModel : PageModel
         return RedirectToPage(new { id = ObservationId });
     }
 
+    // Handler method for the Author Taxon
+    public IActionResult OnPostAuthorTaxon(int id) {
+        if (User.Identity?.IsAuthenticated != true) {
+            return Challenge();
+        }
+
+        Observation = _service.GetObservationDetails(id);
+
+        if (Observation == null) {
+            return NotFound();
+        }
+
+        if (!IsObservationAuthor) {
+            return Forbid();
+        }
+
+        // Description belongs to the comment form.
+        ModelState.Remove(nameof(Description));
+
+        if (!ModelState.IsValid) {
+            return BadRequest("Invalid taxon.");
+        }
+
+        if (AuthorTaxonId.HasValue &&
+            !_service.GetTaxons().Any(t =>
+                t.TaxonId == AuthorTaxonId.Value &&
+                !string.IsNullOrWhiteSpace(t.VernacularName)
+            )) {
+            return BadRequest("Invalid taxon.");
+        }
+
+        var updated = _service.UpdateObservationTaxon(
+            User.Identity!.Name!,
+            id,
+            AuthorTaxonId
+        );
+
+        if (!updated) {
+            return Forbid();
+        }
+
+        return RedirectToPage(new { id });
+    }
 }

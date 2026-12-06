@@ -9,5 +9,6 @@ public record ObservationDetailsDTO(
     List<CommentDTO> Comments,
     List<ProposalDTO> Proposals,
     string? PictureUrl = null,
-    string? License = null
+    string? License = null,
+    int? AuthorTaxonId = null
 );

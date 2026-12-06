@@ -22,6 +22,23 @@
         <input type="text" asp-for="description" required>
         
         <div>
+            <label asp-for="AuthorTaxonId">
+                What taxon do you think you observed? (optional)
+            </label>
+
+            <select asp-for="AuthorTaxonId">
+                <option value="">No taxon selected</option>
+
+                @foreach (var taxon in Model.Taxons.Where(t => !string.IsNullOrWhiteSpace(t.VernacularName)))
+                {
+                    <option value="@taxon.TaxonId">
+                        @taxon.VernacularName
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div>
             <label asp-for="Image">Add an image (optional):</label>
 
             <input asp-for="Image"

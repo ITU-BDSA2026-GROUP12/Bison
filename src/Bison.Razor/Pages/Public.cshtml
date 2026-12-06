@@ -84,11 +84,6 @@
                         </a>
                         <small>&mdash; @obs.Timestamp</small>
                     </p>
-                    @if (!string.IsNullOrWhiteSpace(obs.PictureUrl))
-                    {
-                        <img src="@obs.PictureUrl" alt="Animal observed by @obs.Author" class="observation-picture"
-                             loading="lazy" />
-                    }
                 </li>
             }
         </ul>

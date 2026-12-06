@@ -23,7 +23,8 @@ public class PostRepository : IPostRepository {
             observation.TimeStamp.ToString(),
             observation.PictureUrl,
             observation.License,
-            observation.IsPinned
+            observation.IsPinned,
+            observation.Taxon?.TaxonId
         );
     }
 
@@ -31,6 +32,7 @@ public class PostRepository : IPostRepository {
         var observation = _context.Observations
             .AsNoTracking()                                                         // Don't keep track for later updates.
             .Include(observation => observation.Author)                             // Also retrieve author.
+            .Include(observation => observation.Taxon)                              // Also also retrieve author-chosen taxon.
             .FirstOrDefault(observation => observation.PostId == observationId);    // Safetly retrieve first observation.
 
         if (observation == null) {
@@ -46,6 +48,7 @@ public class PostRepository : IPostRepository {
         return _context.Observations
             .AsNoTracking()
             .Include(observation => observation.Author)
+            .Include(observation => observation.Taxon)
             //.OrderByDescending(observation => observation.IsPinned)
             //.ThenByDescending(observation => observation.PostId)
             .OrderBy(observation => observation.PostId)
@@ -62,6 +65,7 @@ public class PostRepository : IPostRepository {
         return _context.Observations
             .AsNoTracking()
             .Include(observation => observation.Author)
+            .Include(observation => observation.Taxon)
             .Where(observation => observation.Author.Name == author)
             .OrderByDescending(observation => observation.IsPinned)
             .ThenByDescending(observation => observation.PostId)
@@ -104,9 +108,18 @@ public class PostRepository : IPostRepository {
             .ToList();
     }
 
-    public void CreateObservation(string author, string message, DateTime timestamp, string? License, string? pictureUrl = null) {
-        Author? authorEntity = null;
+    public void CreateObservation(string author, string message, DateTime timestamp, string? License, string? pictureUrl = null, int? taxonId = null) {
+        Taxon? taxon = null;
+        
+        if (taxonId.HasValue) {
+            taxon = _context.Taxons.Find(taxonId.Value);
 
+            if (taxon == null) {
+                throw new ArgumentException("Taxon not found");
+            }
+        }
+
+        Author? authorEntity = null;
 
         // this loop basically just look for a existing author
         foreach (var aut in _context.Authors) {
@@ -120,7 +133,7 @@ public class PostRepository : IPostRepository {
             authorEntity = new Author { Name = author };
         }
 
-        var observation = new Observation(authorEntity, message, timestamp, null, License) {
+        var observation = new Observation(authorEntity, message, timestamp, taxon, License) {
             PictureUrl = pictureUrl
         };
 
@@ -335,5 +348,33 @@ public class PostRepository : IPostRepository {
             proposal.TimeStamp.ToString()
             ))
             .ToList();
+    }
+
+    public bool UpdateObservationTaxon(string author, int observationId, int? taxonId) {
+        var observation = _context.Observations
+            .Include(o => o.Author)
+            .Include(o => o.Taxon)
+            .FirstOrDefault(o => o.PostId == observationId);
+
+        if (observation == null ||
+            observation.Author.Name != author) {
+            return false;
+        }
+
+        Taxon? taxon = null;
+
+        if (taxonId.HasValue) {
+            taxon = _context.Taxons.Find(taxonId.Value);
+
+            if (taxon == null) {
+                return false;
+            }
+        }
+
+        observation.Taxon = taxon;
+
+        _context.SaveChanges();
+
+        return true;
     }
 }

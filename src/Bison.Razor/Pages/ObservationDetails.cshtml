@@ -27,6 +27,54 @@
         <p>License: @Model.Observation.License</p>
     }
 
+    <div>
+        @if (Model.AuthorTaxonName != null)
+        {
+            <p id="author-taxon">
+                Author suggests they observed a
+                <strong>@Model.AuthorTaxonName</strong>.
+            </p>
+        }
+        else
+        {
+            <p id="author-taxon">
+                The author hasn't chosen a taxon
+            </p>
+        }
+
+        @if (Model.IsObservationAuthor)
+        {
+            <details>
+                <summary id="edit-author-taxon">
+                    Edit taxon
+                </summary>
+
+                <form method="post"
+                    asp-page-handler="AuthorTaxon"
+                    asp-route-id="@Model.ObservationId">
+
+                    <label for="author-taxon-select">Taxon:</label>
+
+                    <select asp-for="AuthorTaxonId"
+                            id="author-taxon-select">
+
+                        <option value="">No taxon selected</option>
+
+                        @foreach (var taxon in Model.Taxons
+                            .Where(t =>
+                                !string.IsNullOrWhiteSpace(t.VernacularName)))
+                        {
+                            <option value="@taxon.TaxonId">
+                                @taxon.VernacularName
+                            </option>
+                        }
+                    </select>
+
+                    <button type="submit">Save taxon</button>
+                </form>
+            </details>
+        }
+    </div>
 
     <h3>Comments</h3>
 
