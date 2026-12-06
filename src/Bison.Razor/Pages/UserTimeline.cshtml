@@ -1,4 +1,5 @@
 ﻿@page "/{author}"
+@using System.Security.Claims
 @model Bison.Razor.Pages.UserTimelineModel
 @{
     ViewData["Title"] = "Bison";
@@ -10,7 +11,8 @@
     <h2> @routeName's Observations </h2>
 
     @*if user is authenticated and they're on their own account, the 'Forget me' button will appear*@
-    @if (User.Identity?.IsAuthenticated == true && User.Identity.Name == routeName?.ToString())
+    @if (User.Identity?.IsAuthenticated == true && (User.Identity.Name == routeName?.ToString() ||
+    User.FindFirst(ClaimTypes.GivenName)?.Value == routeName?.ToString()))
     {
         <button type="button" onclick="document.getElementById('forgetMeDialog').showModal()">
             Forget me!
@@ -36,7 +38,7 @@
     @if (User.Identity?.IsAuthenticated == true)
     {
         <div class="observationbox">
-            <h3>What did you see, @(User.Identity.Name)?</h3>
+            <h3>What did you see, @(User.FindFirst(ClaimTypes.GivenName)?.Value ?? User.Identity.Name!)?</h3>
             <form method="post">
                 <input style="float: left" type="text" asp-for="description">
 
@@ -80,7 +82,7 @@
                                 <span>📌</span>
                             }
 
-                            @if (User.Identity?.Name == ob.Author)
+                            @if (User.Identity?.Name == ob.Author || User.FindFirst(ClaimTypes.GivenName)?.Value == ob.Author)
                             {
                                 <form method="post" class="pin-form">
                                     <input type="hidden" name="id" value="@ob.ObservationId" />

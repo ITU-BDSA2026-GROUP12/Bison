@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Bison.Infrastructure.DTOs;
 using Bison.Infrastructure.Services;
 using Microsoft.AspNetCore.Identity;
+using System.Security.Claims;
 
 namespace Bison.Razor.Pages;
 
@@ -34,13 +35,14 @@ public class UserTimelineModel : PageModel {
             return Unauthorized();
         }
 
-        if (string.IsNullOrEmpty(user.UserName)) {
+        var userName = string.IsNullOrEmpty(user.Name) ? user.UserName : user.Name;
+        if (string.IsNullOrEmpty(userName)) {
             return BadRequest();
         }
 
         //ensure that users can only delete themselves and not other users
         var routeName = HttpContext.GetRouteValue("author")?.ToString();
-        if (routeName != user.UserName) {
+        if (routeName != userName) {
             return Forbid();
         }
 
@@ -48,13 +50,13 @@ public class UserTimelineModel : PageModel {
 
         //soft deletion: preserves observations anonymously and mark account as deleted.
         if (keepObservations == true) {
-            _service.AnonymizeObservations(user.UserName);
+            _service.AnonymizeObservations(userName);
             user.IsDeleted = true;
             result = await _userManager.UpdateAsync(user);
 
         } else {
             //hard deletion: user gets completely removed.
-            _service.DeleteObservations(user.UserName);
+            _service.DeleteObservations(userName);
 
             result = await _userManager.DeleteAsync(user);
         }
@@ -78,7 +80,8 @@ public class UserTimelineModel : PageModel {
             Observations = _service.GetObservations(1);
             return Page();
         }
-        _service.CreateObervation(User.Identity!.Name!, description, License);
+        var name = User.FindFirst(ClaimTypes.GivenName)?.Value ?? User.Identity!.Name;
+        _service.CreateObervation(name!, description, License);
         return RedirectToPage("Public");
     }
 

@@ -4,6 +4,7 @@ using Bison.Core.Model;
 using Bison.Infrastructure.DTOs;
 using Bison.Infrastructure.Repositories;
 using Bison.Infrastructure.Services;
+using System.Security.Claims;
 
 namespace Bison.Razor.Pages;
 
@@ -67,7 +68,8 @@ public class PublicModel : PageModel {
             return Page();
         }
 
-        _service.CreateObervation(User.Identity!.Name!, description, License);
+        var name = User.FindFirst(ClaimTypes.GivenName)?.Value ?? User.Identity!.Name;
+        _service.CreateObervation(name!, description, License);
         return RedirectToPage("Public");
     }
     public int TotalPages { get; set; } = 1;
