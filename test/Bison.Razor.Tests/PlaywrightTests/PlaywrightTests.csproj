@@ -29,4 +29,10 @@
     <Using Include="NUnit.Framework" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="../../../src/Bison.Razor/wwwroot/images/icon1.png"
+      Link="icon1.png"
+      CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
