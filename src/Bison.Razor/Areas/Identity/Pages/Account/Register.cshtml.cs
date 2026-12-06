@@ -128,7 +128,7 @@ namespace Bison.Razor.Areas.Identity.Pages.Account
                 {
                     await _userManager.AddClaimAsync(
                     user,
-                    new Claim(ClaimTypes.Name, Input.Name));
+                    new Claim(ClaimTypes.GivenName, Input.Name));
 
                     _logger.LogInformation("User created a new account with password.");
 
