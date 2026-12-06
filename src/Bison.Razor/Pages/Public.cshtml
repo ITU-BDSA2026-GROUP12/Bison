@@ -4,15 +4,16 @@
     ViewData["Title"] = "Bison";
     Layout = "Shared/_Layout";
 }
+@using System.Security.Claims
 
 <div class=navigation>
     @if (User.Identity?.IsAuthenticated == true)
     {
         <div>
-            <a href="/@(User.Identity.Name)">My Observations</a> |
+            <a href="/@(User.FindFirst(ClaimTypes.GivenName)?.Value ?? User.Identity.Name!)">My Observations</a> |
             <a href="/">Public Observations</a> |
             <a href="/AboutMe">About Me</a> |
-            <a href="/Identity/Account/Logout">Logout [@(User.Identity.Name)]</a>
+            <a href="/Identity/Account/Logout">Logout [@(User.FindFirst(ClaimTypes.GivenName)?.Value ?? User.Identity.Name!)]</a>
         </div>
     }
     else
@@ -44,7 +45,7 @@
 
 
         <div class="observationbox">
-            <h3>What did you see, @(User.Identity.Name)?</h3>
+                <h3>What did you see, @(User.FindFirst(ClaimTypes.GivenName)?.Value ?? User.Identity.Name!)?</h3>
             <form method="post">
                 <input style="float: left" type="text" asp-for="description">
 

@@ -4,6 +4,7 @@ using Bison.Core.Model;
 using Bison.Infrastructure.DTOs;
 using Bison.Infrastructure.Services;
 using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace Bison.Razor.Pages;
 
@@ -60,7 +61,8 @@ public class ObservationDetailsModel : PageModel
             return Page();
         }
 
-        _service.PostComment(User.Identity!.Name!, ObservationId, Description);
+        var name = User.FindFirst(ClaimTypes.GivenName)?.Value ?? User.Identity!.Name;
+        _service.PostComment(name!, ObservationId, Description);
 
         return RedirectToPage(new { id = ObservationId });
     }
@@ -78,7 +80,8 @@ public class ObservationDetailsModel : PageModel
             return Page();
         }
 
-        _service.PostProposal(User.Identity!.Name!, ObservationId, SelectedTaxonId, string.Empty);
+        var name = User.FindFirst(ClaimTypes.GivenName)?.Value ?? User.Identity!.Name;
+        _service.PostProposal(name!, ObservationId, SelectedTaxonId, string.Empty);
 
         return RedirectToPage(new { id = ObservationId });
     }
