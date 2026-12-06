@@ -6,6 +6,18 @@
     var routeName = HttpContext.GetRouteValue("author");
 }
 
+<div class="navigation">
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a asp-page="/MakeObservation">Make an observation</a>
+        <span> | </span>
+        <a href="/@(User.Identity.Name)">My Observations</a>
+        <span> | </span>
+    }
+
+    <a href="/">Public Observations</a>
+</div>
+
 <div>
     <h2> @routeName's Observations </h2>
 
@@ -32,31 +44,6 @@
             </form>
         </dialog>
     }
-
-    @if (User.Identity?.IsAuthenticated == true)
-    {
-        <div class="observationbox">
-            <h3>What did you see, @(User.Identity.Name)?</h3>
-            <form method="post">
-                <input style="float: left" type="text" asp-for="description">
-
-                <div style="clear: both;">
-                    <label for="license">
-                        How may other people use your picture?
-                    </label>
-
-                    <select name="license" id="license" required>
-                        <option value="" disabled selected>Select a license</option>
-                        <option value="CC0 1.0">CC0 1.0 - No restrictions</option>
-                        <option value="CC BY 4.0">CC BY 4.0 - Credit required</option>
-                        <option value="CC BY-ND 4.0">CC BY-ND 4.0 - No sharing adaptations</option>
-                        <option value="CC BY-NC 4.0">CC BY-NC 4.0 - Non-commercial use only</option>
-                    </select>
-
-                    <input type="submit" value="Share">
-                </form>
-            </div>
-        }
 
         @if (Model.Observations?.Any() == true)
         {

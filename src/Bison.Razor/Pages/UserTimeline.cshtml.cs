@@ -68,23 +68,6 @@ public class UserTimelineModel : PageModel {
         return RedirectToPage("Public");
     }
 
-
-    [BindProperty]
-
-    public string description { get; set; }
-    public ActionResult OnPost() {
-
-        if (!ModelState.IsValid) {
-            Observations = _service.GetObservations(1);
-            return Page();
-        }
-        _service.CreateObervation(User.Identity!.Name!, description, License);
-        return RedirectToPage("Public");
-    }
-
-    [BindProperty]
-    public string? License { get; set; }
-
     public IActionResult OnPostTogglePin(int id) {
         if (User.Identity?.Name == null) {
             return RedirectToPage();

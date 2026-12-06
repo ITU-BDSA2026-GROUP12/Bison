@@ -1,0 +1,40 @@
+@page
+@model Bison.Razor.Pages.MakeObservationModel
+
+@{
+    ViewData["Title"] = "Make an observation";
+    Layout = "Shared/_Layout";
+}
+
+<div class="navigation">
+    <a href="/">Public Observations</a> |
+    <a href="/@(User.Identity!.Name)">My Observations</a>
+</div>
+
+<div class="observationbox">
+    <h2>Make an observation</h2>
+
+    <h3>What did you see, @(User.Identity!.Name)?</h3>
+
+    <form method="post">
+        <div asp-validation-summary="All"></div>
+
+        <input type="text" asp-for="description" required>
+
+        <div>
+            <label for="license">
+                How may other people use your picture?
+            </label>
+
+            <select asp-for="License" id="license" required>
+                <option value="">Select a license</option>
+                <option value="CC0 1.0"> CC0 1.0 - No restrictions </option>
+                <option value="CC BY 4.0"> CC BY 4.0 - Credit required </option>
+                <option value="CC BY-ND 4.0"> CC BY-ND 4.0 - No sharing adaptations </option>
+                <option value="CC BY-NC 4.0"> CC BY-NC 4.0 - Non-commercial use only </option>
+            </select>
+        </div>
+
+        <input type="submit" value="Share">
+    </form>
+</div>
