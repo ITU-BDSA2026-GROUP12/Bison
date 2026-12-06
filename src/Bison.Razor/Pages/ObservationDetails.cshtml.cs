@@ -39,6 +39,10 @@ public class ObservationDetailsModel : PageModel
         // Get the AuthorTaxonId.
         AuthorTaxonId = Observation.AuthorTaxonId;
 
+        // Ensures the edit dropdown is the current selected one of a proposal.
+        var ownProposal = Observation.Proposals.FirstOrDefault(p => p.Author == User.Identity?.Name);
+        SelectedTaxonId = Taxons.FirstOrDefault(t => t.DwcTaxonId == ownProposal?.TaxonId)?.TaxonId;
+
         return Page();
     }
 
@@ -49,7 +53,9 @@ public class ObservationDetailsModel : PageModel
     public int ObservationId { get; set; }
 
     [BindProperty]
-    public int SelectedTaxonId { get; set; }
+    public int? SelectedTaxonId { get; set; }
+
+    public bool HasPublicProposal => Observation?.Proposals.Any(p => p.Author == User.Identity?.Name) == true;
 
     [BindProperty]
     public int? AuthorTaxonId { get; set; }
@@ -83,18 +89,38 @@ public class ObservationDetailsModel : PageModel
         return RedirectToPage(new { id = ObservationId });
     }
 
-    public IActionResult OnPostProposal() {
-
-        //a bit messy way to get rid of Description from ModelState.
-        //But it's better than making Description nullable in my opinion.
-        ModelState.Remove(nameof(Description));
-        if (!ModelState.IsValid) {
-            return OnGet(ObservationId);
+    public IActionResult OnPostProposal(int id) {
+        if (User.Identity?.IsAuthenticated != true) {
+            return Challenge();
         }
 
-        _service.PostProposal(User.Identity!.Name!, ObservationId, SelectedTaxonId, string.Empty);
+        Observation = _service.GetObservationDetails(id);
 
-        return RedirectToPage(new { id = ObservationId });
+        if (Observation == null) {
+            return NotFound();
+        }
+
+        if (IsObservationAuthor) {
+            return Forbid();
+        }
+
+        // Description belongs to the comment form.
+        ModelState.Remove(nameof(Description));
+
+        if (!ModelState.IsValid || !SelectedTaxonId.HasValue) {
+            return BadRequest("Please select a taxon.");
+        }
+
+        if (!_service.GetTaxons().Any(t =>
+            t.TaxonId == SelectedTaxonId.Value &&
+            !string.IsNullOrWhiteSpace(t.VernacularName)
+        )) {
+            return BadRequest("Invalid taxon.");
+        }
+
+        _service.PostProposal(User.Identity!.Name!, id, SelectedTaxonId.Value, string.Empty);
+
+        return RedirectToPage(new { id });
     }
 
     // Handler method for the Author Taxon
@@ -139,5 +165,42 @@ public class ObservationDetailsModel : PageModel
         }
 
         return RedirectToPage(new { id });
+    }
+
+    // Method used to determined the most porposed taxon on a post.
+    public List<string> MostProposedTaxa {
+        get {
+            if (Observation == null) {
+                return new List<string>();
+            }
+
+            var proposalCounts = Observation.Proposals
+                .GroupBy(p => p.TaxonId)
+                .Select(group => new {
+                    TaxonId = group.Key,
+                    Count = group.Count()
+                })
+                .ToList();
+
+            int highestCount = proposalCounts
+                .Select(p => p.Count)
+                .DefaultIfEmpty(0)
+                .Max();
+
+            // At least two users must propose the same taxon for there to be a consensus.
+            if (highestCount < 2) {
+                return new List<string>();
+            }
+
+            var winningTaxonIds = proposalCounts
+                .Where(p => p.Count == highestCount)
+                .Select(p => p.TaxonId)
+                .ToList();
+
+            return Taxons
+                .Where(t => winningTaxonIds.Contains(t.DwcTaxonId))
+                .Select(t => t.VernacularName ?? t.DwcTaxonId)
+                .ToList();
+        }
     }
 }

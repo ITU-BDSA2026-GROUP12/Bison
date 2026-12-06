@@ -76,6 +76,18 @@
         }
     </div>
 
+    @{
+        var mostProposedTaxa = Model.MostProposedTaxa;
+    }
+
+    @if (mostProposedTaxa.Any())
+    {
+        <p id="public-taxon">
+            The public has determined the taxon is most likely a
+            <strong>@string.Join(" or ", mostProposedTaxa)</strong>.
+        </p>
+    }
+
     <h3>Comments</h3>
 
     @if (User?.Identity?.IsAuthenticated == true)
@@ -111,28 +123,45 @@
 
     <h3>Proposals</h3>
 
-    @if (User?.Identity?.IsAuthenticated == true)
+    @if (User?.Identity?.IsAuthenticated == true && !Model.IsObservationAuthor)
     {
         <div class="observationbox">
-            <h3>Propose Taxon</h3>
-            <form method="post">
-                <input type="hidden" asp-for="ObservationId" required />
+            <details open="@(!Model.HasPublicProposal)">
 
-                <label for="taxonId">Taxon:</label>
-                <select asp-for="SelectedTaxonId">
-                    <option value="">All taxa</option>
-                    @* Only display taxa with readable names. *@
-                    @foreach (var taxon in Model.Taxons
-                        .Where(t => !string.IsNullOrWhiteSpace(t.VernacularName)))
-                    {
-                        <option value="@taxon.TaxonId">
-                            @taxon.VernacularName
-                        </option>
-                    }
-                </select>
-                
-                <input type="submit" asp-page-handler="Proposal" value="Post">
-            </form>
+                <summary id="public-proposal-toggle">
+                    @(Model.HasPublicProposal
+                        ? "Edit proposal"
+                        : "Propose Taxon")
+                </summary>
+
+                <form method="post"
+                    asp-page-handler="Proposal"
+                    asp-route-id="@Model.ObservationId"
+                    id="public-proposal-form">
+
+                    <label for="public-taxon-select">Taxon:</label>
+
+                    <select asp-for="SelectedTaxonId"
+                            id="public-taxon-select"
+                            required>
+
+                        <option value="">Select a taxon</option>
+
+                        @* Only display taxa with readable names. *@
+                        @foreach (var taxon in Model.Taxons
+                            .Where(t => !string.IsNullOrWhiteSpace(t.VernacularName)))
+                        {
+                            <option value="@taxon.TaxonId">
+                                @taxon.VernacularName
+                            </option>
+                        }
+                    </select>
+
+                    <button type="submit">
+                        @(Model.HasPublicProposal ? "Save proposal" : "Post")
+                    </button>
+                </form>
+            </details>
         </div>
     }
 
@@ -141,7 +170,7 @@
 
     @if (Model.Observation.Proposals.Any())
     {
-        <ul>
+        <ul id="proposal-list">
             @foreach (var proposal in Model.Observation.Proposals)
             {
                 <li>

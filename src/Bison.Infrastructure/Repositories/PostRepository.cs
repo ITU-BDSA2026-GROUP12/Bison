@@ -93,17 +93,27 @@ public class PostRepository : IPostRepository {
     }
 
     public List<ProposalDTO> GetProposals(int observationId) {
-        return _context.Proposals
+        var proposals = _context.Proposals
             .AsNoTracking()
             .Include(proposal => proposal.Author)
             .Include(proposal => proposal.Taxon).ThenInclude(taxon => taxon.Parent)
-            .Where(proposal => proposal.ObservationId == observationId)
+            .Where(proposal =>
+                proposal.ObservationId == observationId &&
+                proposal.AuthorId != proposal.Observation.AuthorId
+            )
+            .ToList();
+
+        return proposals
+            .GroupBy(proposal => proposal.AuthorId)
+            .Select(group => group
+                .OrderByDescending(proposal => proposal.PostId)
+                .First()
+            )
             .OrderBy(proposal => proposal.PostId)
-            .AsEnumerable()
             .Select(proposal => new ProposalDTO(
-            proposal.Author.Name,
-            proposal.Taxon.DwcTaxonId,
-            proposal.TimeStamp.ToString()
+                proposal.Author.Name,
+                proposal.Taxon.DwcTaxonId,
+                proposal.TimeStamp.ToString()
             ))
             .ToList();
     }
@@ -169,36 +179,77 @@ public class PostRepository : IPostRepository {
     }
 
     public void PostProposal(string author, int observationId, int taxonId, string message, DateTime timestamp) {
-        Author? authorEntity = null;
+        using var transaction = _context.Database.BeginTransaction();
 
-        // this loop basically just look for a existing author
-        foreach (var aut in _context.Authors) {
-            if (aut.Name == author) {
-                authorEntity = aut;
-                break;
-            }
-        }
+        var observation = _context.Observations
+            .Include(o => o.Author)
+            .FirstOrDefault(o => o.PostId == observationId);
 
-        if (authorEntity == null) {
-            authorEntity = new Author { Name = author };
-        }
-
-        //check if observation exists
-        Observation? observation = _context.Observations.Find(observationId);
         if (observation == null) {
             throw new ArgumentException("Observation not found");
         }
 
-        //check if taxon exists
-        Taxon? taxon = _context.Taxons.Find(taxonId);
+        if (observation.Author.Name == author) {
+            throw new InvalidOperationException(
+                "The author cannot vote on their own observation."
+            );
+        }
+
+        var taxon = _context.Taxons.Find(taxonId);
+
         if (taxon == null) {
             throw new ArgumentException("Taxon not found");
         }
 
-        var proposal = new Proposal(authorEntity, message, timestamp, observationId, taxon);
+        var authorEntity = _context.Authors.FirstOrDefault(a => a.Name == author);
 
-        _context.Proposals.Add(proposal);
+        if (authorEntity == null) {
+            authorEntity = new Author { Name = author };
+
+            var proposal = new Proposal(
+                authorEntity,
+                message,
+                timestamp,
+                observationId,
+                taxon
+            );
+
+            _context.Proposals.Add(proposal);
+        }
+        else {
+            var existingProposals = _context.Proposals
+                .Where(p => p.AuthorId == authorEntity.AuthorId && p.ObservationId == observationId)
+                .OrderByDescending(p => p.PostId)
+                .ToList();
+
+            var existingProposal = existingProposals.FirstOrDefault();
+
+            if (existingProposal == null) {
+                var proposal = new Proposal(
+                    authorEntity,
+                    message,
+                    timestamp,
+                    observationId,
+                    taxon
+                );
+
+                _context.Proposals.Add(proposal);
+            }
+            else {
+                existingProposal.Taxon = taxon;
+                existingProposal.Text = message;
+                existingProposal.TimeStamp = timestamp;
+
+                // Remove older duplicates if they exist.
+                _context.Proposals.RemoveRange(
+                    existingProposals.Skip(1)
+                );
+            }
+        }
+
         _context.SaveChanges();
+
+        transaction.Commit();
     }
 
     public void TogglePinnedObservation(string author, int observationId) {
