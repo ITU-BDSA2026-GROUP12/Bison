@@ -16,17 +16,27 @@
 
     <h3>What did you see, @(User.Identity!.Name)?</h3>
 
-    <form method="post">
+    <form method="post" enctype="multipart/form-data">  <!-- 'multipart/form-data' supports image uploading -->
         <div asp-validation-summary="All"></div>
 
         <input type="text" asp-for="description" required>
-
+        
         <div>
+            <label asp-for="Image">Add an image (optional):</label>
+
+            <input asp-for="Image"
+                   type="file"
+                   accept="image/png,image/jpeg,image/webp">
+
+            <small>Maximum size: 5 MB</small>
+        </div>
+        
+        <div id="licenseSection" hidden>
             <label for="license">
                 How may other people use your picture?
             </label>
 
-            <select asp-for="License" id="license" required>
+            <select asp-for="License" id="license" disabled>
                 <option value="">Select a license</option>
                 <option value="CC0 1.0"> CC0 1.0 - No restrictions </option>
                 <option value="CC BY 4.0"> CC BY 4.0 - Credit required </option>
@@ -38,3 +48,27 @@
         <input type="submit" value="Share">
     </form>
 </div>
+
+@section Scripts {
+    <script>
+        const imageInput = document.getElementById("Image");
+        const licenseSection = document.getElementById("licenseSection");
+        const licenseInput = document.getElementById("license");
+
+        function updateLicense() {
+            const hasImage = imageInput.files.length > 0;
+
+            licenseSection.hidden = !hasImage;
+            licenseInput.required = hasImage;
+            licenseInput.disabled = !hasImage;
+
+            if (!hasImage) {
+                licenseInput.value = "";
+            }
+        }
+
+        imageInput.addEventListener("change", updateLicense);
+
+        updateLicense();
+    </script>
+}

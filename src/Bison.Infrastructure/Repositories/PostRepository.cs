@@ -104,7 +104,7 @@ public class PostRepository : IPostRepository {
             .ToList();
     }
 
-    public void CreateObservation(string author, string message, DateTime timestamp, string License) {
+    public void CreateObservation(string author, string message, DateTime timestamp, string? License, string? pictureUrl = null) {
         Author? authorEntity = null;
 
 
@@ -118,15 +118,14 @@ public class PostRepository : IPostRepository {
 
         if (authorEntity == null) {
             authorEntity = new Author { Name = author };
-
-
         }
 
-        var observation = new Observation(authorEntity, message, timestamp, null, License);
+        var observation = new Observation(authorEntity, message, timestamp, null, License) {
+            PictureUrl = pictureUrl
+        };
 
         _context.Observations.Add(observation);
         _context.SaveChanges();
-
     }
 
     public void PostComment(string author, int observationId, string message, DateTime timestamp) {

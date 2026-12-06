@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+
 using Bison.Infrastructure.Services;
+
 using System.ComponentModel.DataAnnotations;
 
 namespace Bison.Razor.Pages;
@@ -9,9 +11,20 @@ namespace Bison.Razor.Pages;
 [Authorize]
 public class MakeObservationModel : PageModel {
     private readonly IObservationService _service;
+    private readonly IConfiguration _configuration;
 
-    public MakeObservationModel(IObservationService service) {
+    private const long MaxImageSize = 5 * 1024 * 1024;
+
+     private static readonly string[] AllowedLicenses = {
+        "CC0 1.0",
+        "CC BY 4.0",
+        "CC BY-ND 4.0",
+        "CC BY-NC 4.0"
+    };
+
+    public MakeObservationModel(IObservationService service, IConfiguration configuration) {
         _service = service;
+        _configuration = configuration;
     }
 
     [BindProperty]
@@ -19,23 +32,117 @@ public class MakeObservationModel : PageModel {
     public string description { get; set; } = string.Empty;
 
     [BindProperty]
-    [Required]
+    public IFormFile? Image { get; set; }
+
+    [BindProperty]
     public string? License { get; set; }
 
     public void OnGet() {}
 
-    // What happens once an individual rediceds to post their observation
-    public IActionResult OnPost() {
+    // What happens once an individual decides to post their observation
+     public async Task<IActionResult> OnPostAsync() {
+        string? extension = null;
+
+        if (Image != null) {
+            if (Image.Length == 0 || Image.Length > MaxImageSize) {
+                ModelState.AddModelError(
+                    nameof(Image),
+                    "The image must be between 1 byte and 5 MB."
+                );
+            }
+            else {
+                extension = GetImageExtension(Image);
+
+                if (extension == null) {
+                    ModelState.AddModelError(
+                        nameof(Image),
+                        "Only PNG, JPEG and WebP images are allowed."
+                    );
+                }
+            }
+
+            if (License == null || !AllowedLicenses.Contains(License)) {
+                ModelState.AddModelError(
+                    nameof(License),
+                    "Please select a valid license for your image."
+                );
+            }
+        }
+
         if (!ModelState.IsValid) {
             return Page();
         }
 
-        _service.CreateObervation(
-            User.Identity!.Name!,
-            description,
-            License!
-        );
+        string? pictureUrl = null;
+        string? filePath = null;
+
+        try {
+            if (Image != null) {
+                var fileName = $"{Guid.NewGuid():N}{extension}";
+
+                var uploadPath = _configuration["ObservationUploadPath"]!;
+
+                filePath = Path.Combine(uploadPath, fileName);
+
+                await using (var stream = new FileStream(
+                    filePath,
+                    FileMode.CreateNew
+                )) {
+                    await Image.CopyToAsync(stream);
+                }
+
+                pictureUrl = $"/observation-images/{fileName}";
+            }
+
+            _service.CreateObervation(
+                User.Identity!.Name!,
+                description,
+                Image == null ? null : License,
+                pictureUrl
+            );
+        }
+        catch {
+            // Remove the uploaded file if saving the observation fails.
+            if (filePath != null) {
+                System.IO.File.Delete(filePath);
+            }
+
+            throw;
+        }
 
         return RedirectToPage("Public");
+    }
+    
+    // Helper method for getting the image (and their signatures/image-type identifier)
+    private static string? GetImageExtension(IFormFile image) {
+        using var reader = new BinaryReader(image.OpenReadStream());
+
+        var header = reader.ReadBytes(12);
+
+        // PNG signature.
+        if (header.Length >= 8 &&
+            header.AsSpan(0, 8).SequenceEqual(new byte[] {
+                0x89, 0x50, 0x4E, 0x47,
+                0x0D, 0x0A, 0x1A, 0x0A
+            })) {
+            return ".png";
+        }
+
+        // JPEG signature.
+        if (header.Length >= 3 &&
+            header[0] == 0xFF &&
+            header[1] == 0xD8 &&
+            header[2] == 0xFF) {
+            return ".jpg";
+        }
+
+        // WebP signature.
+        if (header.Length >= 12 &&
+            header.AsSpan(0, 4).SequenceEqual("RIFF"u8) &&
+            header.AsSpan(8, 4).SequenceEqual("WEBP"u8)) {
+            return ".webp";
+        }
+
+        return null;
     }
 }

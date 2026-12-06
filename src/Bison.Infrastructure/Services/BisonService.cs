@@ -15,7 +15,7 @@ public interface IObservationService {
     public List<Taxon> GetTaxons();
     public AuthorDTO? GetAuthor(string authorName);
     int GetTimelineObservationCount(int? taxonId = null, string? author = null);
-    public void CreateObervation(string author, string message, string License);
+    public void CreateObervation(string author, string message, string? License, string? pictureUrl = null);
     public void PostComment(string author, int observationId, string message);
     public void PostProposal(string author, int observationId, int taxonId, string message);
     public void TogglePinnedObservation(string author, int observationId);
@@ -34,8 +34,8 @@ public class ObservationService : IObservationService {
         _taxonFilter = taxonFilter ?? new TaxonFilterService();
     }
 
-    public void CreateObervation(string author, string message, string License) {
-        _repository.CreateObservation(author, message, danishTime, License);
+    public void CreateObervation(string author, string message, string? License, string? pictureUrl = null) {
+        _repository.CreateObservation(author, message, danishTime, License, pictureUrl);
     }
 
     public List<ObservationDTO> GetObservations(int page) {
