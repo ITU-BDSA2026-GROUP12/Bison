@@ -117,8 +117,7 @@ public class PostRepository : IPostRepository {
             ))
             .ToList();
     }
-
-    public void CreateObservation(string author, string message, DateTime timestamp, string? License, string? pictureUrl = null, int? taxonId = null) {
+    public void CreateObservation(string authorName, string message, DateTime timestamp, string? License, string? pictureUrl = null, int? taxonId = null) {
         Taxon? taxon = null;
         
         if (taxonId.HasValue) {
@@ -128,19 +127,15 @@ public class PostRepository : IPostRepository {
                 throw new ArgumentException("Taxon not found");
             }
         }
-
+        
         Author? authorEntity = null;
 
-        // this loop basically just look for a existing author
-        foreach (var aut in _context.Authors) {
-            if (aut.Name == author) {
-                authorEntity = aut;
-                break;
-            }
-        }
-
+        authorEntity = _context.Authors.FirstOrDefault(a => a.Name == authorName);
         if (authorEntity == null) {
-            authorEntity = new Author { Name = author };
+            //add Author to db
+            authorEntity = new Author() { Name = authorName, Email = authorName, Posts = new List<Post>() };
+            _context.Authors.Add(authorEntity);
+
         }
 
         var observation = new Observation(authorEntity, message, timestamp, taxon, License) {
@@ -151,19 +146,15 @@ public class PostRepository : IPostRepository {
         _context.SaveChanges();
     }
 
-    public void PostComment(string author, int observationId, string message, DateTime timestamp) {
+    public void PostComment(string authorName, int observationId, string message, DateTime timestamp) {
         Author? authorEntity = null;
 
-        // this loop basically just look for a existing author
-        foreach (var aut in _context.Authors) {
-            if (aut.Name == author) {
-                authorEntity = aut;
-                break;
-            }
-        }
-
+        authorEntity = _context.Authors.FirstOrDefault(a => a.Name == authorName);
         if (authorEntity == null) {
-            authorEntity = new Author { Name = author };
+            //add Author to db
+            authorEntity = new Author() { Name = authorName, Email = authorName, Posts = new List<Post>() };
+            _context.Authors.Add(authorEntity);
+            _context.SaveChanges();
         }
 
         //check if observation exists
@@ -178,18 +169,19 @@ public class PostRepository : IPostRepository {
         _context.SaveChanges();
     }
 
-    public void PostProposal(string author, int observationId, int taxonId, string message, DateTime timestamp) {
+    public void PostProposal(string authorName, int observationId, int taxonId, string message, DateTime timestamp) {
         using var transaction = _context.Database.BeginTransaction();
 
         var observation = _context.Observations
             .Include(o => o.Author)
             .FirstOrDefault(o => o.PostId == observationId);
 
+
         if (observation == null) {
             throw new ArgumentException("Observation not found");
         }
 
-        if (observation.Author.Name == author) {
+        if (observation.Author.Name == authorName) {
             throw new InvalidOperationException(
                 "The author cannot vote on their own observation."
             );
@@ -201,10 +193,13 @@ public class PostRepository : IPostRepository {
             throw new ArgumentException("Taxon not found");
         }
 
-        var authorEntity = _context.Authors.FirstOrDefault(a => a.Name == author);
+        var authorEntity = _context.Authors.FirstOrDefault(a => a.Name == authorName);
 
         if (authorEntity == null) {
-            authorEntity = new Author { Name = author };
+            //add Author to db
+            authorEntity = new Author() { Name = authorName, Email = authorName, Posts = new List<Post>() };
+            _context.Authors.Add(authorEntity);
+
 
             var proposal = new Proposal(
                 authorEntity,
@@ -314,7 +309,10 @@ public class PostRepository : IPostRepository {
             .FirstOrDefault(author => author.Name == authorName);
 
         if (author == null) {
-            return null;
+            //add Author to db
+            author = new Author() { Name = authorName, Email = authorName, Posts = new List<Post>() };
+            _context.Authors.Add(author);
+            _context.SaveChanges();
         }
 
         return new AuthorDTO(

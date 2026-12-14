@@ -6,6 +6,7 @@ using Bison.Infrastructure.Services;
 using Bison.Core.Model;
 
 using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
 
 namespace Bison.Razor.Pages;
 
@@ -111,8 +112,10 @@ public class MakeObservationModel : PageModel {
                 pictureUrl = $"/observation-images/{fileName}";
             }
 
+            var name = User.FindFirst(ClaimTypes.GivenName)?.Value ?? User.Identity!.Name;
+
             _service.CreateObervation(
-                User.Identity!.Name!,
+                name!,
                 description,
                 Image == null ? null : License,
                 pictureUrl,

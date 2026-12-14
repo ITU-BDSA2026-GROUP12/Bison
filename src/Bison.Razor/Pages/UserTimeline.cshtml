@@ -1,28 +1,18 @@
 ﻿@page "/{author}"
+@using System.Security.Claims
 @model Bison.Razor.Pages.UserTimelineModel
 @{
     ViewData["Title"] = "Bison";
     Layout = "Shared/_Layout";
     var routeName = HttpContext.GetRouteValue("author");
+    var currentName = User.FindFirst(ClaimTypes.GivenName)?.Value ?? User.Identity?.Name;
 }
-
-<div class="navigation">
-    @if (User.Identity?.IsAuthenticated == true)
-    {
-        <a asp-page="/MakeObservation">Make an observation</a>
-        <span> | </span>
-        <a href="/@(User.Identity.Name)">My Observations</a>
-        <span> | </span>
-    }
-
-    <a href="/">Public Observations</a>
-</div>
 
 <div>
     <h2> @routeName's Observations </h2>
 
     @*if user is authenticated and they're on their own account, the 'Forget me' button will appear*@
-    @if (User.Identity?.IsAuthenticated == true && User.Identity.Name == routeName?.ToString())
+    @if (User.Identity?.IsAuthenticated == true && currentName == routeName?.ToString())
     {
         <button type="button" onclick="document.getElementById('forgetMeDialog').showModal()">
             Forget me!
@@ -67,7 +57,7 @@
                                 <span>📌</span>
                             }
 
-                            @if (User.Identity?.Name == ob.Author)
+                            @if (User.Identity?.IsAuthenticated == true && currentName == ob.Author)
                             {
                                 <form method="post" class="pin-form">
                                     <input type="hidden" name="id" value="@ob.ObservationId" />

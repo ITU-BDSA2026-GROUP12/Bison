@@ -1,4 +1,5 @@
 @page
+@using System.Security.Claims
 @model Bison.Razor.Pages.MakeObservationModel
 
 @{
@@ -6,15 +7,10 @@
     Layout = "Shared/_Layout";
 }
 
-<div class="navigation">
-    <a href="/">Public Observations</a> |
-    <a href="/@(User.Identity!.Name)">My Observations</a>
-</div>
-
 <div class="observationbox">
     <h2>Make an observation</h2>
 
-    <h3>What did you see, @(User.Identity!.Name)?</h3>
+    <h3>What did you see, @(User.FindFirst(ClaimTypes.GivenName)?.Value ?? User.Identity!.Name)?</h3>
 
     <form method="post" enctype="multipart/form-data">  <!-- 'multipart/form-data' supports image uploading -->
         <div asp-validation-summary="All"></div>

@@ -4,12 +4,15 @@ using Bison.Core.Model;
 using Bison.Infrastructure.DTOs;
 using Bison.Infrastructure.Services;
 using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace Bison.Razor.Pages;
 
 public class ObservationDetailsModel : PageModel
 {
     private readonly IObservationService _service;
+
+    private string? CurrentAuthorName => User.FindFirst(ClaimTypes.GivenName)?.Value ?? User.Identity?.Name;
 
     public ObservationDetailsDTO? Observation { get; set; }
 
@@ -40,7 +43,7 @@ public class ObservationDetailsModel : PageModel
         AuthorTaxonId = Observation.AuthorTaxonId;
 
         // Ensures the edit dropdown is the current selected one of a proposal.
-        var ownProposal = Observation.Proposals.FirstOrDefault(p => p.Author == User.Identity?.Name);
+        var ownProposal = Observation.Proposals.FirstOrDefault(p => p.Author == CurrentAuthorName);
         SelectedTaxonId = Taxons.FirstOrDefault(t => t.DwcTaxonId == ownProposal?.TaxonId)?.TaxonId;
 
         return Page();
@@ -55,7 +58,7 @@ public class ObservationDetailsModel : PageModel
     [BindProperty]
     public int? SelectedTaxonId { get; set; }
 
-    public bool HasPublicProposal => Observation?.Proposals.Any(p => p.Author == User.Identity?.Name) == true;
+    public bool HasPublicProposal => User.Identity?.IsAuthenticated == true && Observation?.Proposals.Any(p => p.Author == CurrentAuthorName) == true;
 
     [BindProperty]
     public int? AuthorTaxonId { get; set; }
@@ -76,7 +79,7 @@ public class ObservationDetailsModel : PageModel
         }
     }
 
-    public bool IsObservationAuthor => User.Identity?.IsAuthenticated == true && User.Identity.Name == Observation?.Author;
+    public bool IsObservationAuthor => CurrentAuthorName != null && CurrentAuthorName == Observation?.Author;
 
     public IActionResult OnPostComment() {
 
@@ -84,7 +87,8 @@ public class ObservationDetailsModel : PageModel
             return OnGet(ObservationId);
         }
 
-        _service.PostComment(User.Identity!.Name!, ObservationId, Description);
+        var name = User.FindFirst(ClaimTypes.GivenName)?.Value ?? User.Identity!.Name;
+        _service.PostComment(name!, ObservationId, Description);
 
         return RedirectToPage(new { id = ObservationId });
     }
@@ -118,7 +122,7 @@ public class ObservationDetailsModel : PageModel
             return BadRequest("Invalid taxon.");
         }
 
-        _service.PostProposal(User.Identity!.Name!, id, SelectedTaxonId.Value, string.Empty);
+        _service.PostProposal(CurrentAuthorName!, id, SelectedTaxonId.Value, string.Empty);
 
         return RedirectToPage(new { id });
     }
@@ -155,7 +159,7 @@ public class ObservationDetailsModel : PageModel
         }
 
         var updated = _service.UpdateObservationTaxon(
-            User.Identity!.Name!,
+            CurrentAuthorName!,
             id,
             AuthorTaxonId
         );
