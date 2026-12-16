@@ -23,7 +23,8 @@ public class PostRepository : IPostRepository {
             observation.TimeStamp.ToString(),
             observation.PictureUrl,
             observation.License,
-            observation.IsPinned
+            observation.IsPinned,
+            observation.Taxon?.TaxonId
         );
     }
 
@@ -31,6 +32,7 @@ public class PostRepository : IPostRepository {
         var observation = _context.Observations
             .AsNoTracking()                                                         // Don't keep track for later updates.
             .Include(observation => observation.Author)                             // Also retrieve author.
+            .Include(observation => observation.Taxon)                              // Also also retrieve author-chosen taxon.
             .FirstOrDefault(observation => observation.PostId == observationId);    // Safetly retrieve first observation.
 
         if (observation == null) {
@@ -46,6 +48,7 @@ public class PostRepository : IPostRepository {
         return _context.Observations
             .AsNoTracking()
             .Include(observation => observation.Author)
+            .Include(observation => observation.Taxon)
             //.OrderByDescending(observation => observation.IsPinned)
             //.ThenByDescending(observation => observation.PostId)
             .OrderBy(observation => observation.PostId)
@@ -62,6 +65,7 @@ public class PostRepository : IPostRepository {
         return _context.Observations
             .AsNoTracking()
             .Include(observation => observation.Author)
+            .Include(observation => observation.Taxon)
             .Where(observation => observation.Author.Name == author)
             .OrderByDescending(observation => observation.IsPinned)
             .ThenByDescending(observation => observation.PostId)
@@ -89,22 +93,41 @@ public class PostRepository : IPostRepository {
     }
 
     public List<ProposalDTO> GetProposals(int observationId) {
-        return _context.Proposals
+        var proposals = _context.Proposals
             .AsNoTracking()
             .Include(proposal => proposal.Author)
             .Include(proposal => proposal.Taxon).ThenInclude(taxon => taxon.Parent)
-            .Where(proposal => proposal.ObservationId == observationId)
+            .Where(proposal =>
+                proposal.ObservationId == observationId &&
+                proposal.AuthorId != proposal.Observation.AuthorId
+            )
+            .ToList();
+
+        return proposals
+            .GroupBy(proposal => proposal.AuthorId)
+            .Select(group => group
+                .OrderByDescending(proposal => proposal.PostId)
+                .First()
+            )
             .OrderBy(proposal => proposal.PostId)
-            .AsEnumerable()
             .Select(proposal => new ProposalDTO(
-            proposal.Author.Name,
-            proposal.Taxon.DwcTaxonId,
-            proposal.TimeStamp.ToString()
+                proposal.Author.Name,
+                proposal.Taxon.DwcTaxonId,
+                proposal.TimeStamp.ToString()
             ))
             .ToList();
     }
+    public void CreateObservation(string authorName, string message, DateTime timestamp, string? License, string? pictureUrl = null, int? taxonId = null) {
+        Taxon? taxon = null;
+        
+        if (taxonId.HasValue) {
+            taxon = _context.Taxons.Find(taxonId.Value);
 
-    public void CreateObservation(string authorName, string message, DateTime timestamp, string License) {
+            if (taxon == null) {
+                throw new ArgumentException("Taxon not found");
+            }
+        }
+        
         Author? authorEntity = null;
 
         authorEntity = _context.Authors.FirstOrDefault(a => a.Name == authorName);
@@ -112,14 +135,15 @@ public class PostRepository : IPostRepository {
             //add Author to db
             authorEntity = new Author() { Name = authorName, Email = authorName, Posts = new List<Post>() };
             _context.Authors.Add(authorEntity);
-            _context.SaveChanges();
+
         }
 
-        var observation = new Observation(authorEntity, message, timestamp, null, License);
+        var observation = new Observation(authorEntity, message, timestamp, taxon, License) {
+            PictureUrl = pictureUrl
+        };
 
         _context.Observations.Add(observation);
         _context.SaveChanges();
-
     }
 
     public void PostComment(string authorName, int observationId, string message, DateTime timestamp) {
@@ -146,32 +170,81 @@ public class PostRepository : IPostRepository {
     }
 
     public void PostProposal(string authorName, int observationId, int taxonId, string message, DateTime timestamp) {
-        Author? authorEntity = null;
+        using var transaction = _context.Database.BeginTransaction();
 
-        authorEntity = _context.Authors.FirstOrDefault(a => a.Name == authorName);
-        if (authorEntity == null) {
-            //add Author to db
-            authorEntity = new Author() { Name = authorName, Email = authorName, Posts = new List<Post>() };
-            _context.Authors.Add(authorEntity);
-            _context.SaveChanges();
-        }
+        var observation = _context.Observations
+            .Include(o => o.Author)
+            .FirstOrDefault(o => o.PostId == observationId);
 
-        //check if observation exists
-        Observation? observation = _context.Observations.Find(observationId);
+
         if (observation == null) {
             throw new ArgumentException("Observation not found");
         }
 
-        //check if taxon exists
-        Taxon? taxon = _context.Taxons.Find(taxonId);
+        if (observation.Author.Name == authorName) {
+            throw new InvalidOperationException(
+                "The author cannot vote on their own observation."
+            );
+        }
+
+        var taxon = _context.Taxons.Find(taxonId);
+
         if (taxon == null) {
             throw new ArgumentException("Taxon not found");
         }
 
-        var proposal = new Proposal(authorEntity, message, timestamp, observationId, taxon);
+        var authorEntity = _context.Authors.FirstOrDefault(a => a.Name == authorName);
 
-        _context.Proposals.Add(proposal);
+        if (authorEntity == null) {
+            //add Author to db
+            authorEntity = new Author() { Name = authorName, Email = authorName, Posts = new List<Post>() };
+            _context.Authors.Add(authorEntity);
+
+
+            var proposal = new Proposal(
+                authorEntity,
+                message,
+                timestamp,
+                observationId,
+                taxon
+            );
+
+            _context.Proposals.Add(proposal);
+        }
+        else {
+            var existingProposals = _context.Proposals
+                .Where(p => p.AuthorId == authorEntity.AuthorId && p.ObservationId == observationId)
+                .OrderByDescending(p => p.PostId)
+                .ToList();
+
+            var existingProposal = existingProposals.FirstOrDefault();
+
+            if (existingProposal == null) {
+                var proposal = new Proposal(
+                    authorEntity,
+                    message,
+                    timestamp,
+                    observationId,
+                    taxon
+                );
+
+                _context.Proposals.Add(proposal);
+            }
+            else {
+                existingProposal.Taxon = taxon;
+                existingProposal.Text = message;
+                existingProposal.TimeStamp = timestamp;
+
+                // Remove older duplicates if they exist.
+                _context.Proposals.RemoveRange(
+                    existingProposals.Skip(1)
+                );
+            }
+        }
+
         _context.SaveChanges();
+
+        transaction.Commit();
     }
 
     public void TogglePinnedObservation(string author, int observationId) {
@@ -324,5 +397,33 @@ public class PostRepository : IPostRepository {
             proposal.TimeStamp.ToString()
             ))
             .ToList();
+    }
+
+    public bool UpdateObservationTaxon(string author, int observationId, int? taxonId) {
+        var observation = _context.Observations
+            .Include(o => o.Author)
+            .Include(o => o.Taxon)
+            .FirstOrDefault(o => o.PostId == observationId);
+
+        if (observation == null ||
+            observation.Author.Name != author) {
+            return false;
+        }
+
+        Taxon? taxon = null;
+
+        if (taxonId.HasValue) {
+            taxon = _context.Taxons.Find(taxonId.Value);
+
+            if (taxon == null) {
+                return false;
+            }
+        }
+
+        observation.Taxon = taxon;
+
+        _context.SaveChanges();
+
+        return true;
     }
 }

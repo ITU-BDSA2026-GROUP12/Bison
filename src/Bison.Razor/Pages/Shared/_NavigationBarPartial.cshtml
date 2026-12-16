@@ -4,6 +4,7 @@
     @if (User.Identity?.IsAuthenticated == true)
     {
         <div>
+            <a asp-area="" asp-page="/MakeObservation">Make an observation</a> |
             <a href="/@(User.FindFirst(ClaimTypes.GivenName)?.Value ?? User.Identity.Name!)">My Observations</a> |
             <a href="/">Public Observations</a> |
             <a href="/AboutMe">About Me</a> |

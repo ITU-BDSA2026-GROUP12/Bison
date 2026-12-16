@@ -4,7 +4,6 @@ using Bison.Core.Model;
 using Bison.Infrastructure.DTOs;
 using Bison.Infrastructure.Repositories;
 using Bison.Infrastructure.Services;
-using System.Security.Claims;
 
 namespace Bison.Razor.Pages;
 
@@ -54,24 +53,6 @@ public class PublicModel : PageModel {
         return Page();
     }
 
-
-    // so this method is used to post.
-
-    [BindProperty]
-
-    public string description { get; set; } = string.Empty;
-
-    public ActionResult OnPost() {
-
-        if (!ModelState.IsValid) {
-            Observations = _service.GetObservations(1);
-            return Page();
-        }
-
-        var name = User.FindFirst(ClaimTypes.GivenName)?.Value ?? User.Identity!.Name;
-        _service.CreateObervation(name!, description, License);
-        return RedirectToPage("Public");
-    }
     public int TotalPages { get; set; } = 1;
     public IEnumerable<int?> VisiblePages {
         get {
@@ -103,10 +84,6 @@ public class PublicModel : PageModel {
             }
         }
     }
-
-    [BindProperty]
-    public string? License { get; set; }
-
 }
 
 

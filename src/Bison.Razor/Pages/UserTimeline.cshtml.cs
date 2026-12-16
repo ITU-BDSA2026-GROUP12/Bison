@@ -70,31 +70,15 @@ public class UserTimelineModel : PageModel {
         return RedirectToPage("Public");
     }
 
-
-    [BindProperty]
-
-    public string description { get; set; }
-    public ActionResult OnPost() {
-
-        if (!ModelState.IsValid) {
-            Observations = _service.GetObservations(1);
-            return Page();
-        }
-        var name = User.FindFirst(ClaimTypes.GivenName)?.Value ?? User.Identity!.Name;
-        _service.CreateObervation(name!, description, License);
-        return RedirectToPage("Public");
-    }
-
-    [BindProperty]
-    public string? License { get; set; }
-
     public IActionResult OnPostTogglePin(int id) {
-        if (User.Identity?.Name == null) {
+        var name = User.FindFirst(ClaimTypes.GivenName)?.Value ?? User.Identity?.Name;
+
+        if (User.Identity?.IsAuthenticated != true || name == null) {
             return RedirectToPage();
         }
 
         _service.TogglePinnedObservation(
-            User.Identity.Name,
+            name,
             id
         );
 

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.FileProviders;
 
 using Bison.Razor.Areas.Identity;
 using Bison.Infrastructure.Database;
@@ -40,6 +41,10 @@ if (string.IsNullOrEmpty(dbPath)) {
     Console.WriteLine("___________________________________________________________");
     Console.WriteLine($"BISONDBPATH set, using path: {dbPath}");
 }
+
+var uploadPath = Path.GetFullPath(dbPath!) + ".uploads";
+Directory.CreateDirectory(uploadPath);
+builder.Configuration["ObservationUploadPath"] = uploadPath;
 
 builder.Services.AddDbContext<BisonDBContext>(options => options.UseSqlite($"Data Source={dbPath}"));
 
@@ -166,6 +171,15 @@ if (!app.Environment.IsDevelopment()) {
 app.UseHttpsRedirection();
 
 app.UseStaticFiles();
+
+app.UseStaticFiles(new StaticFileOptions {
+        FileProvider = new PhysicalFileProvider(uploadPath),
+        RequestPath = "/observation-images",
+        OnPrepareResponse = context => { 
+            context.Context.Response.Headers["X-Content-Type-Options"] = "nosniff"; 
+        }
+    }
+);
 
 app.UseRouting();
 
