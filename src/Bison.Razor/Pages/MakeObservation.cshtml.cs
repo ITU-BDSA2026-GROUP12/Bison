@@ -89,12 +89,16 @@ private async Task CreateObservationAsync(string? extension) {
             AuthorTaxonId
         );
     }
-    catch {
-        if (filePath != null) {
-            System.IO.File.Delete(filePath);
-        }
 
+    catch {
+        DeleteUploadedFile(filePath);
         throw;
+    }
+}
+
+private static void DeleteUploadedFile(string? filePath) {
+    if (filePath != null) {
+        System.IO.File.Delete(filePath);
     }
 }
 

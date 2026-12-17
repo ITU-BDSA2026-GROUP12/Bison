@@ -64,19 +64,18 @@ public class ObservationDetailsModel : PageModel
     public int? AuthorTaxonId { get; set; }
 
     public string? AuthorTaxonName {
-        get {
-            if (Observation?.AuthorTaxonId == null) {
-                return null;
-            }
+        get =>
+    Observation?.AuthorTaxonId is int taxonId
+        ? GetTaxonName(taxonId)
+        : null;
+    }
 
-            var taxon = Taxons.FirstOrDefault(
-                t => t.TaxonId == Observation.AuthorTaxonId
-            );
+    private string GetTaxonName(int taxonId) {
+    var taxon = Taxons.FirstOrDefault(t => t.TaxonId == taxonId);
 
-            return taxon?.VernacularName
-                ?? taxon?.DwcTaxonId
-                ?? "Unknown taxon";
-        }
+    return taxon?.VernacularName
+        ?? taxon?.DwcTaxonId
+        ?? "Unknown taxon";
     }
 
     public bool IsObservationAuthor => CurrentAuthorName != null && CurrentAuthorName == Observation?.Author;
@@ -115,14 +114,16 @@ public class ObservationDetailsModel : PageModel
             return BadRequest("Please select a taxon.");
         }
 
-        if (!_service.GetTaxons().Any(t =>
-            t.TaxonId == SelectedTaxonId.Value &&
-            !string.IsNullOrWhiteSpace(t.VernacularName)
-        )) {
-            return BadRequest("Invalid taxon.");
+        if (!IsValidTaxon(SelectedTaxonId.Value)) {
+        return BadRequest("Invalid taxon.");
         }
 
-        _service.PostProposal(CurrentAuthorName!, id, SelectedTaxonId.Value, string.Empty);
+        _service.PostProposal(
+            CurrentAuthorName!,
+            id,
+            SelectedTaxonId.Value,
+            string.Empty
+        );
 
         return RedirectToPage(new { id });
     }
@@ -150,21 +151,15 @@ public class ObservationDetailsModel : PageModel
             return BadRequest("Invalid taxon.");
         }
 
-        if (AuthorTaxonId.HasValue &&
-            !_service.GetTaxons().Any(t =>
-                t.TaxonId == AuthorTaxonId.Value &&
-                !string.IsNullOrWhiteSpace(t.VernacularName)
-            )) {
+        if (AuthorTaxonId.HasValue && !IsValidTaxon(AuthorTaxonId.Value)) {
             return BadRequest("Invalid taxon.");
         }
 
-        var updated = _service.UpdateObservationTaxon(
+        if (!_service.UpdateObservationTaxon(
             CurrentAuthorName!,
             id,
             AuthorTaxonId
-        );
-
-        if (!updated) {
+        )) {
             return Forbid();
         }
 
@@ -206,5 +201,12 @@ public class ObservationDetailsModel : PageModel
                 .Select(t => t.VernacularName ?? t.DwcTaxonId)
                 .ToList();
         }
+    }
+
+    private bool IsValidTaxon(int taxonId) {
+    return _service.GetTaxons().Any(t =>
+        t.TaxonId == taxonId &&
+        !string.IsNullOrWhiteSpace(t.VernacularName)
+        );
     }
 }
