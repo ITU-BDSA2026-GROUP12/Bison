@@ -93,21 +93,12 @@ public class ObservationDetailsModel : PageModel
     }
 
     public IActionResult OnPostProposal(int id) {
-        if (User.Identity?.IsAuthenticated != true) {
-            return Challenge();
+        var accessResult = CheckObservationAccess(id, false);
+
+            if (accessResult != null) {
+            return accessResult;
         }
 
-        Observation = _service.GetObservationDetails(id);
-
-        if (Observation == null) {
-            return NotFound();
-        }
-
-        if (IsObservationAuthor) {
-            return Forbid();
-        }
-
-        // Description belongs to the comment form.
         ModelState.Remove(nameof(Description));
 
         if (!ModelState.IsValid || !SelectedTaxonId.HasValue) {
@@ -115,7 +106,7 @@ public class ObservationDetailsModel : PageModel
         }
 
         if (!IsValidTaxon(SelectedTaxonId.Value)) {
-        return BadRequest("Invalid taxon.");
+            return BadRequest("Invalid taxon.");
         }
 
         _service.PostProposal(
@@ -130,28 +121,19 @@ public class ObservationDetailsModel : PageModel
 
     // Handler method for the Author Taxon
     public IActionResult OnPostAuthorTaxon(int id) {
-        if (User.Identity?.IsAuthenticated != true) {
-            return Challenge();
+        var accessResult = CheckObservationAccess(id, true);
+
+        if (accessResult != null) {
+            return accessResult;
         }
 
-        Observation = _service.GetObservationDetails(id);
-
-        if (Observation == null) {
-            return NotFound();
-        }
-
-        if (!IsObservationAuthor) {
-            return Forbid();
-        }
-
-        // Description belongs to the comment form.
         ModelState.Remove(nameof(Description));
 
         if (!ModelState.IsValid) {
             return BadRequest("Invalid taxon.");
         }
 
-        if (AuthorTaxonId.HasValue && !IsValidTaxon(AuthorTaxonId.Value)) {
+        if (!IsValidAuthorTaxon()) {
             return BadRequest("Invalid taxon.");
         }
 
@@ -208,5 +190,31 @@ public class ObservationDetailsModel : PageModel
         t.TaxonId == taxonId &&
         !string.IsNullOrWhiteSpace(t.VernacularName)
         );
+    }
+
+    private IActionResult? CheckObservationAccess(int id, bool requireAuthor) {
+        if (User.Identity?.IsAuthenticated != true) {
+            return Challenge();
+        }
+
+        Observation = _service.GetObservationDetails(id);
+
+        if (Observation == null) {
+            return NotFound();
+        }
+
+        if (!HasObservationPermission(requireAuthor)) {
+            return Forbid();
+        }
+
+        return null;
+    }
+
+    private bool HasObservationPermission(bool requireAuthor) {
+        return requireAuthor == IsObservationAuthor;
+    }
+
+    private bool IsValidAuthorTaxon() {
+        return !AuthorTaxonId.HasValue || IsValidTaxon(AuthorTaxonId.Value);
     }
 }
