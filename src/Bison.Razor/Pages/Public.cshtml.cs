@@ -19,11 +19,8 @@ public class PublicModel : PageModel {
         _service = service;
     }
 
-
-
     // this method gets called everytime a person sends a http get request
     // for now we just tell ASP.NET which page we are on. you do it by /?page=(page number)
-
     public ActionResult OnGet([FromQuery] int page = 1, [FromQuery] int? taxonId = null) {
         // Keep the current page within valid bounds.
         CurrentPage = Math.Max(1, page);
