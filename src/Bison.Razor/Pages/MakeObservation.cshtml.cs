@@ -68,6 +68,7 @@ public class MakeObservationModel : PageModel {
                     "The image must be between 1 byte and 5 MB."
                 );
             }
+
             else {
                 extension = GetImageExtension(Image);
 
@@ -141,29 +142,41 @@ public class MakeObservationModel : PageModel {
         var header = reader.ReadBytes(12);
 
         // PNG signature.
-        if (header.Length >= 8 &&
-            header.AsSpan(0, 8).SequenceEqual(new byte[] {
-                0x89, 0x50, 0x4E, 0x47,
-                0x0D, 0x0A, 0x1A, 0x0A
-            })) {
+        if (IsPng(header)) {
             return ".png";
         }
 
         // JPEG signature.
-        if (header.Length >= 3 &&
-            header[0] == 0xFF &&
-            header[1] == 0xD8 &&
-            header[2] == 0xFF) {
+        if (IsJpeg(header)) {
             return ".jpg";
         }
 
         // WebP signature.
-        if (header.Length >= 12 &&
-            header.AsSpan(0, 4).SequenceEqual("RIFF"u8) &&
-            header.AsSpan(8, 4).SequenceEqual("WEBP"u8)) {
+        if (IsWebP(header)) {
             return ".webp";
         }
 
         return null;
+    }
+
+    private static bool IsPng(byte[] header) {
+        return header.Length >= 8 &&
+            header.AsSpan(0, 8).SequenceEqual(new byte[] {
+                0x89, 0x50, 0x4E, 0x47,
+                0x0D, 0x0A, 0x1A, 0x0A
+            });
+    }
+
+    private static bool IsJpeg(byte[] header) {
+        return header.Length >= 3 &&
+            header[0] == 0xFF &&
+            header[1] == 0xD8 &&
+            header[2] == 0xFF;
+    }
+
+    private static bool IsWebP(byte[] header) {
+        return header.Length >= 12 &&
+            header.AsSpan(0, 4).SequenceEqual("RIFF"u8) &&
+            header.AsSpan(8, 4).SequenceEqual("WEBP"u8);
     }
 }
