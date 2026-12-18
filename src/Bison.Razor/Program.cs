@@ -29,7 +29,6 @@ if (string.IsNullOrEmpty(dbPath)) {
     if (!string.IsNullOrEmpty(home) &&
         (home.Contains("home", StringComparison.OrdinalIgnoreCase))) {
         dbPath = Path.Combine(home, "data", "bison-ef.db");
-
         Console.WriteLine("___________________________________________________________");
         Console.WriteLine($"BISONDBPATH not set, using home path: {dbPath}");
     } else {
