@@ -8,8 +8,10 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
     - uses: actions/checkout@v3
+
     - name: Setup .NET
       uses: actions/setup-dotnet@v3
       with:
@@ -20,12 +22,15 @@ jobs:
       uses: dafny-lang/setup-dafny-action@v1.9.1
       with:
         dafny-version: '4.11.0'
+
     - name: Check Dafny installation
       run: dafny --version
+
     - name: Verify Dafny code
       run: |
         dafny verify src/Bison.Infrastructure/Dafny/WrappedModule.dfy \
           --verify-included-files
+
     - name: Generate C# from Dafny
       run: |
         dafny translate cs src/Bison.Infrastructure/Dafny/WrappedModule.dfy \
@@ -36,8 +41,18 @@ jobs:
     # Restore and compile dotnet
     - name: Restore dependencies
       run: dotnet restore
+
     - name: Build
       run: dotnet build --no-restore
+
+    # NEW: Install Playwright browsers
+    - name: Install Playwright browsers
+      shell: pwsh
+      run: |
+        ./test/Bison.Razor.Tests/bin/Debug/net8.0/playwright.ps1 install \
+          --with-deps chromium
+        ./test/Bison.Razor.Tests/PlaywrightTests/bin/Debug/net8.0/playwright.ps1 install \
+          --with-deps chromium
 
     # Run tests
     - name: Test
