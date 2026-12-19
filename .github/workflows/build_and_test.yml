@@ -56,19 +56,25 @@ jobs:
     - name: Start Bison website
       shell: bash
       run: |
-        dotnet run --project src/Bison.Razor --no-build --urls "http://localhost:5274" > bison.log 2>&1 &
+        dotnet run --project src/Bison.Razor --no-build --no-launch-profile --urls "http://127.0.0.1:5274" > bison.log 2>&1 &
 
-        for i in {1..30}; do
-          if curl --fail --silent http://localhost:5274/ > /dev/null; then
+        for i in {1..60}; do
+          if curl --fail --silent --max-time 2 http://127.0.0.1:5274/ > /dev/null; then
             echo "Bison website is ready!"
             exit 0
           fi
-  
+
+          if ! kill -0 $! 2>/dev/null; then
+            echo "Bison process stopped unexpectedly"
+            cat bison.log
+            exit 1
+          fi
+
           sleep 2
         done
 
         echo "Bison website failed to start"
-        cat bison.log
+        tail -n 80 bison.log
         exit 1
 
     # Run tests
