@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.FileProviders;
 
 using Bison.Razor.Areas.Identity;
 using Bison.Infrastructure.Database;
@@ -28,7 +29,6 @@ if (string.IsNullOrEmpty(dbPath)) {
     if (!string.IsNullOrEmpty(home) &&
         (home.Contains("home", StringComparison.OrdinalIgnoreCase))) {
         dbPath = Path.Combine(home, "data", "bison-ef.db");
-
         Console.WriteLine("___________________________________________________________");
         Console.WriteLine($"BISONDBPATH not set, using home path: {dbPath}");
     } else {
@@ -41,12 +41,17 @@ if (string.IsNullOrEmpty(dbPath)) {
     Console.WriteLine($"BISONDBPATH set, using path: {dbPath}");
 }
 
+var uploadPath = Path.GetFullPath(dbPath!) + ".uploads";
+Directory.CreateDirectory(uploadPath);
+builder.Configuration["ObservationUploadPath"] = uploadPath;
+
 builder.Services.AddDbContext<BisonDBContext>(options => options.UseSqlite($"Data Source={dbPath}"));
 
 builder.Services.AddDefaultIdentity<ApplicationUser>(options => {
     options.SignIn.RequireConfirmedAccount = true;
     options.Password.RequireNonAlphanumeric = false;
     options.Password.RequireUppercase = false;
+    options.Password.RequireLowercase = false;
     options.Password.RequireDigit = false;
 })
 .AddEntityFrameworkStores<BisonDBContext>()
@@ -56,14 +61,18 @@ builder.Services.AddScoped<IObservationService, ObservationService>();
 builder.Services.AddScoped<IPostRepository, PostRepository>();
 builder.Services.AddScoped<ITaxonFilterService, TaxonFilterService>();
 
-builder.Services.AddAuthentication()
-.AddGitHub(o => {
-    o.ClientId = builder.Configuration["authentication:github:clientId"]
-        ?? "";
-    o.ClientSecret = builder.Configuration["authentication:github:clientSecret"]
-        ?? "";
-    o.CallbackPath = "/signin-github";
-});
+var githubClientId = builder.Configuration["authentication:github:clientId"];
+var githubClientSecret = builder.Configuration["authentication:github:clientSecret"];
+
+if (!string.IsNullOrEmpty(githubClientId) && !string.IsNullOrEmpty(githubClientSecret)) {
+    builder.Services.AddAuthentication()
+        .AddGitHub(o =>
+        {
+            o.ClientId = githubClientId;
+            o.ClientSecret = githubClientSecret;
+            o.CallbackPath = "/signin-github";
+        });
+}
 
 var app = builder.Build();
 
@@ -166,6 +175,15 @@ if (!app.Environment.IsDevelopment()) {
 app.UseHttpsRedirection();
 
 app.UseStaticFiles();
+
+app.UseStaticFiles(new StaticFileOptions {
+        FileProvider = new PhysicalFileProvider(uploadPath),
+        RequestPath = "/observation-images",
+        OnPrepareResponse = context => { 
+            context.Context.Response.Headers["X-Content-Type-Options"] = "nosniff"; 
+        }
+    }
+);
 
 app.UseRouting();
 

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Bison.Infrastructure.DTOs;
 using Bison.Infrastructure.Services;
 using Microsoft.AspNetCore.Identity;
+using System.Security.Claims;
 
 namespace Bison.Razor.Pages;
 
@@ -33,49 +34,81 @@ public class UserTimelineModel : PageModel {
             return Unauthorized();
         }
 
-        if (keepObservations == true) {
-            if (string.IsNullOrEmpty(user.UserName)) {
-                return BadRequest();
-            }
-            _service.AnonymizeObservations(user.UserName);
+        var userName = GetUserName(user);
+
+        if (userName == null) {
+            return BadRequest();
         }
-        user.IsDeleted = true;
-        var result = await _userManager.UpdateAsync(user);
-        if (result.Succeeded == false) {
+
+        if (!IsOwnTimeline(userName)) {
+            return Forbid();
+        }
+
+        var result = await DeleteUserAsync(user, userName, keepObservations);
+
+        if (!result.Succeeded) {
             return BadRequest();
         }
 
         await _signInManager.SignOutAsync();
+
         return RedirectToPage("Public");
     }
-
-
-    [BindProperty]
-
-    public string description { get; set; }
-    public ActionResult OnPost() {
-
-        if (!ModelState.IsValid) {
-            Observations = _service.GetObservations(1);
-            return Page();
-        }
-        _service.CreateObervation(User.Identity!.Name!, description, License);
-        return RedirectToPage("Public");
-    }
-
-    [BindProperty]
-    public string? License { get; set; }
 
     public IActionResult OnPostTogglePin(int id) {
-        if (User.Identity?.Name == null) {
+        var name = GetCurrentUserName();
+
+        if (User.Identity?.IsAuthenticated != true || name == null) {
             return RedirectToPage();
         }
 
         _service.TogglePinnedObservation(
-            User.Identity.Name,
+            name,
             id
         );
 
         return RedirectToPage();
+    }
+
+    private string? GetCurrentUserName() {
+    if (User.Identity?.IsAuthenticated != true) {
+        return null;
+    }
+
+    return User.FindFirst(ClaimTypes.GivenName)?.Value
+        ?? User.Identity.Name;
+    }
+
+    private async Task<IdentityResult> DeleteUserAsync(
+        ApplicationUser user,
+        string userName,
+        bool keepObservations
+    ) {
+        if (keepObservations) {
+            _service.AnonymizeObservations(userName);
+            user.IsDeleted = true;
+
+            return await _userManager.UpdateAsync(user);
+        }
+
+        _service.DeleteObservations(userName);
+
+        return await _userManager.DeleteAsync(user);
+    }
+
+    private static string? GetUserName(ApplicationUser user) {
+    if (!string.IsNullOrEmpty(user.Name)) {
+        return user.Name;
+    }
+
+    return string.IsNullOrEmpty(user.UserName)
+        ? null
+        : user.UserName;
+    }
+
+    private bool IsOwnTimeline(string userName) {
+        var routeName = HttpContext.GetRouteValue("author")?.ToString();
+
+        return routeName == userName;
     }
 }

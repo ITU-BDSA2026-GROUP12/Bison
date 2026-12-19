@@ -482,3 +482,11 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Playwright test database and temporary files
+bison-playwright.db
+bison-playwright.db-shm
+bison-playwright.db-wal
+
+# Playwright test image uploads
+bison-playwright.db.uploads/

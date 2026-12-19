@@ -7,5 +7,6 @@ public record ObservationDTO(
     string Timestamp,
     string? PictureUrl = null,
     string? License = null,
-    bool IsPinned = false
+    bool IsPinned = false,
+    int? AuthorTaxonId = null
 );

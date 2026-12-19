@@ -1,3 +1,4 @@
+@using System.Security.Claims
 @using Microsoft.AspNetCore.Identity
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
@@ -7,7 +8,7 @@
  <li class="nav-item">
     <a class="nav-link text-dark" asp-area="Identity"
     asp-page="/Account/Manage/Index" title="Manage">
-    Hello @User.Identity.Name!</a>
+    Hello @(User.FindFirst(ClaimTypes.GivenName)?.Value ?? User.Identity!.Name!)</a>
 </li>
 <li class="nav-item">
     <form class="form-inline" asp-page="/Account/Logout"

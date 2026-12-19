@@ -1,15 +1,17 @@
 name: .NET Build, Dafny and Test 
 on:
   push:
-    branches: [ main ]
+    branches: [ develop ]
   pull_request:
-    branches: [ main ]
+    branches: [ develop ]
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
     - uses: actions/checkout@v3
+
     - name: Setup .NET
       uses: actions/setup-dotnet@v3
       with:
@@ -20,12 +22,15 @@ jobs:
       uses: dafny-lang/setup-dafny-action@v1.9.1
       with:
         dafny-version: '4.11.0'
+
     - name: Check Dafny installation
       run: dafny --version
+
     - name: Verify Dafny code
       run: |
         dafny verify src/Bison.Infrastructure/Dafny/WrappedModule.dfy \
           --verify-included-files
+
     - name: Generate C# from Dafny
       run: |
         dafny translate cs src/Bison.Infrastructure/Dafny/WrappedModule.dfy \
@@ -36,8 +41,20 @@ jobs:
     # Restore and compile dotnet
     - name: Restore dependencies
       run: dotnet restore
+
     - name: Build
       run: dotnet build --no-restore
+
+    # Install Playwright browsers
+    - name: Install Playwright browsers
+      shell: pwsh
+      run: |
+        ./test/Bison.Razor.Tests/bin/Debug/net8.0/playwright.ps1 install --with-deps chromium
+
+    - name: Start Bison website
+      run: |
+        dotnet run --project src/Bison.Razor --no-build --no-launch-profile --urls "http://localhost:5274" > bison.log 2>&1 &
+        sleep 10
 
     # Run tests
     - name: Test

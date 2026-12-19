@@ -19,11 +19,8 @@ public class PublicModel : PageModel {
         _service = service;
     }
 
-
-
     // this method gets called everytime a person sends a http get request
     // for now we just tell ASP.NET which page we are on. you do it by /?page=(page number)
-
     public ActionResult OnGet([FromQuery] int page = 1, [FromQuery] int? taxonId = null) {
         // Keep the current page within valid bounds.
         CurrentPage = Math.Max(1, page);
@@ -53,23 +50,6 @@ public class PublicModel : PageModel {
         return Page();
     }
 
-
-    // so this method is used to post.
-
-    [BindProperty]
-
-    public string description { get; set; } = string.Empty;
-
-    public ActionResult OnPost() {
-
-        if (!ModelState.IsValid) {
-            Observations = _service.GetObservations(1);
-            return Page();
-        }
-
-        _service.CreateObervation(User.Identity!.Name!, description, License);
-        return RedirectToPage("Public");
-    }
     public int TotalPages { get; set; } = 1;
     public IEnumerable<int?> VisiblePages {
         get {
@@ -101,10 +81,6 @@ public class PublicModel : PageModel {
             }
         }
     }
-
-    [BindProperty]
-    public string? License { get; set; }
-
 }
 
 
