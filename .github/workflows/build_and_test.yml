@@ -45,14 +45,12 @@ jobs:
     - name: Build
       run: dotnet build --no-restore
 
-    # NEW: Install Playwright browsers
+    # Install Playwright browsers
     - name: Install Playwright browsers
       shell: pwsh
       run: |
-        ./test/Bison.Razor.Tests/bin/Debug/net8.0/playwright.ps1 install \
-          --with-deps chromium
-        ./test/Bison.Razor.Tests/PlaywrightTests/bin/Debug/net8.0/playwright.ps1 install \
-          --with-deps chromium
+        ./test/Bison.Razor.Tests/bin/Debug/net8.0/playwright.ps1 install --with-deps chromium
+        ./test/Bison.Razor.Tests/PlaywrightTests/bin/Debug/net8.0/playwright.ps1 install --with-deps chromium
 
     # Run tests
     - name: Test
