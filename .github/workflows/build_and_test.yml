@@ -49,32 +49,12 @@ jobs:
     - name: Install Playwright browsers
       shell: pwsh
       run: |
-        ./test/Bison.Razor.Tests/bin/Release/net8.0/playwright.ps1 install --with-deps chromium
+        ./test/Bison.Razor.Tests/bin/Debug/net8.0/playwright.ps1 install --with-deps chromium
 
-    # Start Bison website
     - name: Start Bison website
-      shell: bash
       run: |
-        dotnet run --project src/Bison.Razor --no-build --no-launch-profile --urls "http://127.0.0.1:5274" > bison.log 2>&1 &
-
-        for i in {1..60}; do
-          if curl --fail --silent --max-time 2 http://127.0.0.1:5274/ > /dev/null; then
-            echo "Bison website is ready!"
-            exit 0
-          fi
-
-          if ! kill -0 $! 2>/dev/null; then
-            echo "Bison process stopped unexpectedly"
-            cat bison.log
-            exit 1
-          fi
-
-          sleep 2
-        done
-
-        echo "Bison website failed to start"
-        tail -n 80 bison.log
-        exit 1
+        dotnet run --project src/Bison.Razor --no-build --no-launch-profile --urls "http://localhost:5274" > bison.log 2>&1 &
+        sleep 10
 
     # Run tests
     - name: Test
