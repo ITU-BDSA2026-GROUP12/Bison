@@ -49,8 +49,7 @@ jobs:
     - name: Install Playwright browsers
       shell: pwsh
       run: |
-        ./test/Bison.Razor.Tests/bin/Debug/net8.0/playwright.ps1 install --with-deps chromium
-        ./test/Bison.Razor.Tests/PlaywrightTests/bin/Debug/net8.0/playwright.ps1 install --with-deps chromium
+        ./test/Bison.Razor.Tests/bin/Release/net8.0/playwright.ps1 install --with-deps chromium
 
     # Start Bison website
     - name: Start Bison website
