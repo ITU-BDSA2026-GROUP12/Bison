@@ -29,7 +29,6 @@ if (string.IsNullOrEmpty(dbPath)) {
     if (!string.IsNullOrEmpty(home) &&
         (home.Contains("home", StringComparison.OrdinalIgnoreCase))) {
         dbPath = Path.Combine(home, "data", "bison-ef.db");
-
         Console.WriteLine("___________________________________________________________");
         Console.WriteLine($"BISONDBPATH not set, using home path: {dbPath}");
     } else {
@@ -62,14 +61,18 @@ builder.Services.AddScoped<IObservationService, ObservationService>();
 builder.Services.AddScoped<IPostRepository, PostRepository>();
 builder.Services.AddScoped<ITaxonFilterService, TaxonFilterService>();
 
-builder.Services.AddAuthentication()
-.AddGitHub(o => {
-    o.ClientId = builder.Configuration["authentication:github:clientId"]
-        ?? "";
-    o.ClientSecret = builder.Configuration["authentication:github:clientSecret"]
-        ?? "";
-    o.CallbackPath = "/signin-github";
-});
+var githubClientId = builder.Configuration["authentication:github:clientId"];
+var githubClientSecret = builder.Configuration["authentication:github:clientSecret"];
+
+if (!string.IsNullOrEmpty(githubClientId) && !string.IsNullOrEmpty(githubClientSecret)) {
+    builder.Services.AddAuthentication()
+        .AddGitHub(o =>
+        {
+            o.ClientId = githubClientId;
+            o.ClientSecret = githubClientSecret;
+            o.CallbackPath = "/signin-github";
+        });
+}
 
 var app = builder.Build();
 

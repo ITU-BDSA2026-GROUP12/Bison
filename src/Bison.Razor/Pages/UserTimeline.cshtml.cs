@@ -28,50 +28,35 @@ public class UserTimelineModel : PageModel {
 
     //This method is for when user wishes to delete their account
     public async Task<IActionResult> OnPostForgetMeAsync(bool keepObservations) {
-        //retrieve currently authenticated user
         var user = await _userManager.GetUserAsync(User);
 
         if (user == null) {
             return Unauthorized();
         }
 
-        var userName = string.IsNullOrEmpty(user.Name) ? user.UserName : user.Name;
-        if (string.IsNullOrEmpty(userName)) {
+        var userName = GetUserName(user);
+
+        if (userName == null) {
             return BadRequest();
         }
 
-        //ensure that users can only delete themselves and not other users
-        var routeName = HttpContext.GetRouteValue("author")?.ToString();
-        if (routeName != userName) {
+        if (!IsOwnTimeline(userName)) {
             return Forbid();
         }
 
-        IdentityResult result;
+        var result = await DeleteUserAsync(user, userName, keepObservations);
 
-        //soft deletion: preserves observations anonymously and mark account as deleted.
-        if (keepObservations == true) {
-            _service.AnonymizeObservations(userName);
-            user.IsDeleted = true;
-            result = await _userManager.UpdateAsync(user);
-
-        } else {
-            //hard deletion: user gets completely removed.
-            _service.DeleteObservations(userName);
-
-            result = await _userManager.DeleteAsync(user);
-        }
-
-        if (result.Succeeded == false) {
+        if (!result.Succeeded) {
             return BadRequest();
         }
 
-        //sign out user after successful account deletion.
         await _signInManager.SignOutAsync();
+
         return RedirectToPage("Public");
     }
 
     public IActionResult OnPostTogglePin(int id) {
-        var name = User.FindFirst(ClaimTypes.GivenName)?.Value ?? User.Identity?.Name;
+        var name = GetCurrentUserName();
 
         if (User.Identity?.IsAuthenticated != true || name == null) {
             return RedirectToPage();
@@ -83,5 +68,47 @@ public class UserTimelineModel : PageModel {
         );
 
         return RedirectToPage();
+    }
+
+    private string? GetCurrentUserName() {
+    if (User.Identity?.IsAuthenticated != true) {
+        return null;
+    }
+
+    return User.FindFirst(ClaimTypes.GivenName)?.Value
+        ?? User.Identity.Name;
+    }
+
+    private async Task<IdentityResult> DeleteUserAsync(
+        ApplicationUser user,
+        string userName,
+        bool keepObservations
+    ) {
+        if (keepObservations) {
+            _service.AnonymizeObservations(userName);
+            user.IsDeleted = true;
+
+            return await _userManager.UpdateAsync(user);
+        }
+
+        _service.DeleteObservations(userName);
+
+        return await _userManager.DeleteAsync(user);
+    }
+
+    private static string? GetUserName(ApplicationUser user) {
+    if (!string.IsNullOrEmpty(user.Name)) {
+        return user.Name;
+    }
+
+    return string.IsNullOrEmpty(user.UserName)
+        ? null
+        : user.UserName;
+    }
+
+    private bool IsOwnTimeline(string userName) {
+        var routeName = HttpContext.GetRouteValue("author")?.ToString();
+
+        return routeName == userName;
     }
 }
