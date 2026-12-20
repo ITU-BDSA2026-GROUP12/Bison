@@ -51,9 +51,9 @@ builder.Services.AddDbContext<BisonDBContext>(options => options.UseSqlite($"Dat
 builder.Services.AddDefaultIdentity<ApplicationUser>(options => {
     options.SignIn.RequireConfirmedAccount = true;
     options.Password.RequireNonAlphanumeric = false;
-    options.Password.RequireUppercase = false;
-    options.Password.RequireLowercase = false;
-    options.Password.RequireDigit = false;
+    options.Password.RequireUppercase = true;
+    options.Password.RequireLowercase = true;
+    options.Password.RequireDigit = true;
 })
 .AddEntityFrameworkStores<BisonDBContext>()
 .AddSignInManager<BisonSignInManager>();
