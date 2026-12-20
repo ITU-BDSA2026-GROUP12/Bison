@@ -1,0 +1,79 @@
+## 0. Introduction
+As a part of the Analysis, Design and Software Architecture course at IT University of Copenhagen, group 12 has created and gradually enhanced a Bison application. The application is an interactive web application, allowing users to post observations of wildlife and interact with other user’s posts through comments, taxon proposals and various other features. In this report, we will discuss our final implementation via elements such as  diagrams, reflections and analysis regarding our development process.
+
+## 1. Design and Architecture of Bison
+
+### 1.1. Domain Model
+
+Figure 1 illustrates the domain model of Bison, including all its entities and their relationships. 
+
+![Domain Model](docs/images/Domain%20Model%20diagram.png)
+*Figure 1: Domain Model*
+
+
+### 1.2. Architecture — In the small 
+
+### 1.3. Architecture of deployed application
+The following diagram shows the architecture of the deployed application:
+
+![Deployment Diagram](docs/images/Deployment%20Diagram.png)
+
+*Figure 3: Deployment diagram*
+
+Bison is a client-server application deployed to Azure App Service. Here the client communicates with the server through HTTPS requests and responses. The server accesses the database through Entity Framework Core.
+
+### 1.4. User activities 
+
+### 1.5. Sequence of functionality/calls through Bison 
+
+### 1.6. Own Feature
+
+During week 13, we were given the opportunity to design and implement our own feature. Our group discussed several possibilities, but finally decided on a ‘pinned-favorite’ feature. This feature allows users to mark their own observation posts as favorites. These observations will then be displayed on top of their page. To favorite an observation, the user will simply have to navigate to ‘my observations’ and click the pin button in the right corner (on the right side) of the observation that they wish to favorite.
+
+Through this feature, users can decide how their observations are presented. Some observations may be more important to a user than others, and the ability to keep those observations visible at top, may encourage users to continue posting without worrying that their favorite observations will be hidden behind new ones.
+
+The implementation of this feature meant we had to make several changes in multiple layers of our project, making it a great example of how an Onion Architecture supports the development of adding new functionality. The development of the feature and the implementation of the onion architecture was an overlapping process. This further proved how practical it would’ve been to have worked with an onion architecture from the beginning.
+
+ In the innermost layer, Bison.Coreour observation was extended with a boolean, isPinned, which determines whether an observation is pinned as favorite. The boolean is initially set to false, ensuring that new observations are unpinned by default. 
+In Bison.Infrastructure, the ObservationDTO is updated to include the pinned boolean. The PostRepository was modified to take priority to pinned observations when retrieving them for a user. Furthermore, we included a method to change the pinned status to either pinned or unpinned and save these changes to the database, while also ensuring that users can only pin their own observations. 
+
+In the outermost layer, Bison.Razor, the user interface was given the pinned button, which is only shown to the author of the observation. Clicking the button sends a POST request, which is then handled and sent to the service layer. Working across these different layers ensures swift and manageable development.
+
+The development of the pinned-favorite implementation followed a feature-based development approach where the feature was implemented in a separate branch, before being reviewed in a pull request and merged. Our CI/CD pipeline supported by automating the building and testing of the application and deployment to Azure.
+
+## 2. Process
+
+### 2.1. Build, test, release, and deployment 
+
+
+### 2.2. Team work 
+
+Our work often reflected feature-based development where tasks are distributed between members, all working on individual features before finally merging into our shared branch.
+Though at times, our work also reflected trunk-based development. Here, changes were often more minor and frequent, instead of the long-lived feature branches seen in feature-based development. This was especially evident whenever we coded together as a group. 
+The activity diagram below illustrates our development progress from creating an issue, to merging the finished implementation.
+
+![Activity Diagram](docs/images/Activity%20Diagram%20-Teamwork.png)
+
+*Figure 11: Activity diagram*
+
+## 3. Ethics 
+
+### 3.1. License 
+
+During week 12, our group had to implement a feature, allowing users to select a license for their uploaded pictures. We chose to implement the following licenses:
+
+- CC0 1.0 = No restrictions.
+- CC BY 4.0 = Credit required.
+- CC BY-ND 4.0 = No sharing adaptations.
+- CC BY-NC 4.0 = Non-commercial use only.
+
+Further licenses could easily be added, but we concluded that these covered the necessary needs without overwhelming the user with choices.  
+
+### 3.2. LLMs, ChatGPT, CoPilot, and others
+Throughout the project, our group has actively used LLMs (large language models) for various tasks, primarily CoPilot and ChatGPT. Whenever AI contributed to any code, we ensured that specific AI was credited as a co-author in the applicable commits.
+
+AI was predominantly used to explain code syntax and help debugging when we struggled to resolve the issues on our own. Furthermore, we used AI to find relevant resources that would teach us how to code our given tasks, such as finding us Microsoft’s documentation on writing Playwright tests. In this sense, AI primarily served as a learning and research tool or a teacher, rather than completely doing the work for us.
+
+In order to validate the code we were given by the AI, we relied on our code reviews. Each new implementation required approval from at least two other members of our group, before it could be merged into our main branch. This helped us identify potential mistakes and gave an additional safety net when including AI-generated code, inputs and ideas to our project.
+
+Although AI played an active role throughout the project, our priority was always to solve problems alone, before seeking artificial help. At times, we spent nearly two hours attempting to resolve a single issue before asking AI. In those situations, AI helped us significantly speed up our work, without taking away the learning experience/process. Whenever we resorted to using AI, we made sure to understand the given solution and share it with the group, ensuring that we understood the code fully, even if we hadn’t written it ourselves. If we were coding alone and relying on AI, other members were always free to ask questions in the pull request, if they were unsure about specific parts.
