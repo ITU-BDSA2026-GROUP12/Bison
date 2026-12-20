@@ -6,20 +6,126 @@ using Microsoft.VisualBasic;
 namespace Bison.Infrastructure.Services;
 
 public interface IObservationService {
+
+    /// <summary>
+    /// Get an indexed list of observations.
+    /// </summary>
+    /// <param name="page">Page ID.</param>
+    /// <returns>A list of <see cref="ObservationDTO"/> objects.</returns>
     public List<ObservationDTO> GetObservations(int page);
+
+    /// <summary>
+    /// Get an indexed list of observations from a certain author.
+    /// </summary>
+    /// <param name="author">Author Name.</param>
+    /// <param name="page">Page ID.</param>
+    /// <returns>A list of <see cref="ObservationDTO"/> objects.</returns>
     public List<ObservationDTO> GetObservationsFromAuthor(string author, int page);
+
+    /// <summary>
+    /// Get an indexed list of observations filtered by author and/or taxon.
+    /// </summary>
+    /// <param name="page">Page ID.</param>
+    /// <param name="taxonId">Taxon ID.</param>
+    /// <param name="author">Author Name.</param>
+    /// <returns>A list of <see cref="ObservationDTO"/> objects.</returns>
     public List<ObservationDTO> GetTimelineObservations(int page, int? taxonId = null, string? author = null);
+
+    /// <summary>
+    /// <para>Get an observation's details.</para>
+    /// <para>Details include comments and proposals.</para>
+    /// </summary>
+    /// <param name="observationId">Observation ID.</param>
+    /// <returns>An <see cref="ObservationDetailsDTO"/> if the observation exists. Otherwise null.</returns>
     public ObservationDetailsDTO? GetObservationDetails(int observationId);
+
+    /// <summary>
+    /// Get a list of comments posted by the author.
+    /// </summary>
+    /// <param name="authorName">Author Name.</param>
+    /// <returns>A list of <see cref="CommentDTO"/> objects if any exists. Otherwise null.</returns>
     public List<CommentDTO>? GetCommentsByAuthor(string authorName);
+
+    /// <summary>
+    /// Get a list of proposals made by the author.
+    /// </summary>
+    /// <param name="authorName">Author Name.</param>
+    /// <returns>A list of <see cref="ProposalDTO"/> objects if any exists. Otherwise null.</returns>
     public List<ProposalDTO>? GetProposalsByAuthor(string authorName);
+
+    /// <summary>
+    /// Get the list of taxons.
+    /// </summary>
+    /// <returns>A list of <see cref="Taxon"/> objects.</returns>
     public List<Taxon> GetTaxons();
+
+    /// <summary>
+    /// Get author.
+    /// </summary>
+    /// <param name="authorName">Author Name.</param>
+    /// <returns>An <see cref="AuthorDTO"/> if the author exists. Otherwise null.</returns>
     public AuthorDTO? GetAuthor(string authorName);
+
+    /// <summary>
+    /// <para>Get the number of observations filtered by taxon and/or author.</para>
+    /// <para>If a filter is empty or null, get all relevant observations.</para>
+    /// </summary>
+    /// <param name="taxonId">Taxon ID.</param>
+    /// <param name="author">Author Name.</param>
+    /// <returns>The number of observations that qualify.</returns>
     int GetTimelineObservationCount(int? taxonId = null, string? author = null);
+
+    /// <summary>
+    /// Create an observation.
+    /// </summary>
+    /// <param name="author">Author Name.</param>
+    /// <param name="message">Message</param>
+    /// <param name="License">Selected license if a picture has been added. Otherwise null.</param>
+    /// <param name="pictureUrl">URL to saved picture if a picture has been added. Otherwise null.</param>
+    /// <param name="taxonId">TaxonID.</param>
     public void CreateObervation(string author, string message, string? License, string? pictureUrl = null, int? taxonId = null);
+
+    /// <summary>
+    /// Post a comment for an observation
+    /// </summary>
+    /// <param name="author">Author Name.</param>
+    /// <param name="observationId">Observation ID.</param>
+    /// <param name="message">Message</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown if the observation can't be found.
+    /// </exception>
     public void PostComment(string author, int observationId, string message);
+
+    /// <summary>
+    /// Make a proposal for an observation
+    /// </summary>
+    /// <param name="author">Author Name.</param>
+    /// <param name="observationId">Observation ID.</param>
+    /// <param name="taxonId">Taxon ID.</param>
+    /// <param name="message">Message</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown if the observation or taxon can't be found.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown if an author tries to make a proposal on his own observation.
+    /// </exception>
     public void PostProposal(string author, int observationId, int taxonId, string message);
+
+    /// <summary>
+    /// <para>Toggle wether an observation should be pinned.</para>
+    /// <para>Does nothing if observation can't be found or author name is different from observation name.</para>
+    /// </summary>
+    /// <param name="author">Author Name.</param>
+    /// <param name="observationId">Observation ID.</param>
     public void TogglePinnedObservation(string author, int observationId);
+
+    /// <summary>
+    /// <para>Make observations from a certain author anonymized.</para>
+    /// <para>Author name will be sat to "Deleted user" and email will be empty.</para>
+    /// </summary>
+    /// <param name="authorName">Author Name.</param>
     void AnonymizeObservations(string authorName);
+
     void DeleteObservations(string authorName);
     bool UpdateObservationTaxon(string author, int observationId, int? taxonId);
 }
@@ -35,25 +141,32 @@ public class ObservationService : IObservationService {
         _taxonFilter = taxonFilter ?? new TaxonFilterService();
     }
 
+    /// <inheritdoc/>
     public void CreateObervation(string author, string message, string? License, string? pictureUrl = null, int? taxonId = null) {
         _repository.CreateObservation(author, message, danishTime, License, pictureUrl, taxonId);
     }
 
+    /// <inheritdoc/>
     public List<ObservationDTO> GetObservations(int page) {
         return _repository.GetObservations(page);
     }
 
+    /// <inheritdoc/>
     public void PostComment(string author, int observationId, string message) {
         _repository.PostComment(author, observationId, message, danishTime);
     }
 
+    /// <inheritdoc/>
     public void PostProposal(string author, int observationId, int taxonId, string message) {
         _repository.PostProposal(author, observationId, taxonId, message, danishTime);
     }
 
+    /// <inheritdoc/>
     public List<ObservationDTO> GetObservationsFromAuthor(string author, int page) {
         return _repository.GetObservationsFromAuthor(author, page);
     }
+
+    /// <inheritdoc/>
     public void AnonymizeObservations(string authorName) {
         _repository.AnonymizeObservations(authorName);
     }
@@ -62,6 +175,7 @@ public class ObservationService : IObservationService {
         _repository.DeleteObservations(authorName);
     }
 
+    /// <inheritdoc/>
     public void TogglePinnedObservation(string author, int observationId) {
         _repository.TogglePinnedObservation(author, observationId);
     }
@@ -70,8 +184,10 @@ public class ObservationService : IObservationService {
         return _repository.UpdateObservationTaxon(author, observationId, taxonId);
     }
 
-    // Collects all information needed for the observation page.
+    /// <inheritdoc/>
     public ObservationDetailsDTO? GetObservationDetails(int observationId) {
+        // Collects all information needed for the observation page.
+
         //get observation from repository
         var observation = _repository.GetObservation(observationId);
 
@@ -104,10 +220,12 @@ public class ObservationService : IObservationService {
         return dateTime.ToString("dd-MM-yyyy HH:mm:ss");
     }
 
+    /// <inheritdoc/>
     public List<Bison.Core.Model.Taxon> GetTaxons() {
         return _repository.GetTaxons();
     }
 
+    /// <inheritdoc/>
     public List<ObservationDTO> GetTimelineObservations(int page, int? taxonId = null, string? author = null) {
         page = Math.Max(1, page);
 
@@ -149,6 +267,7 @@ public class ObservationService : IObservationService {
             .ToList();
     }
 
+    /// <inheritdoc/>
     public int GetTimelineObservationCount(int? taxonId = null, string? author = null) {
         // Count directly in the database if the filter is off.
         if (taxonId == null) {
@@ -169,6 +288,7 @@ public class ObservationService : IObservationService {
         return _taxonFilter.FilterByTaxon(selectedTaxon, candidates).Count();
     }
 
+    /// <inheritdoc/>
     public AuthorDTO? GetAuthor(string authorName) {
         //get author from repository
         var author = _repository.GetAuthor(authorName);
@@ -176,6 +296,7 @@ public class ObservationService : IObservationService {
         return author ?? null;
     }
 
+    /// <inheritdoc/>
     public List<CommentDTO>? GetCommentsByAuthor(string authorName) {
         //get comments from repository
         var comments = _repository.GetCommentsByAuthor(authorName);
@@ -183,6 +304,7 @@ public class ObservationService : IObservationService {
         return comments ?? null;
     }
 
+    /// <inheritdoc/>
     public List<ProposalDTO>? GetProposalsByAuthor(string authorName) {
         //get proposals from repository
         var proposals = _repository.GetProposalsByAuthor(authorName);
