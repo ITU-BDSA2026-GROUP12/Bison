@@ -178,48 +178,60 @@ Figure 11: A nice diagram
 
 To run Bison locally after cloning you need to follow the following steps.
 
-1. Clone the repository using the command git clone  
+1. Clone the repository using the command ```git clone```  
 2. install .NET 8 SDK  
-3. Change directory (cd) to src → bison.razor → dotnet run (if you haven’t set up github secrets go down to the Github Secrets flow)   
-4. localhost:5273 will appear cmd/ctrl click on it  
+3. Change directory (```cd```) to ```src``` → ```bison.razor``` → ```dotnet run``` (if you haven’t set up github secrets go down to the Github Secrets flow)   
+4. ```localhost:5273``` will appear cmd/ctrl click on it  
    
 
 Github secrets flow:
 
 1. Open your terminal  
-2. Paste in the following command to add client id: dotnet user-secrets set "Authentication:GitHub:ClientId" "\<your client id\>"  
-3. Paste the following command to add client secret: dotnet user-secrets set "Authentication:GitHub:ClientSecret" "\<your client secret\>"   
+2. Paste in the following command to add client id:
+```bash
+   dotnet user-secrets set "Authentication:GitHub:ClientId" "<your client id>"
+   ```
+3. Paste the following command to add client secret:
+ ```bash
+   dotnet user-secrets set "Authentication:GitHub:ClientSecret" "<your client secret>"
+   ``` 
 4. Once both are added you can return to step 3 on how to run the program. 
 
 ## 2.4. How to run test suite locally {#2.4.-how-to-run-test-suite-locally}
 
 We have written multiple tests covering the various parts of our program, like taxonomy, dafny Bison.Razor, WebService and, for an older branch, Bison.CLI. In order to run all test, aside from the ones marked as “skip” in the code, can be run with the following command in a terminal:  
-	*dotnet test*
+	```dotnet test```
 
 This will build the program and run all tests that we have. However, this can be a lengthy process if we only wanted to test one specific test project, so we can be more specific. As such, you can run the following command in a terminal:  
-	*dotnet test test/path/to/project*
+	```dotnet test test/path/to/project```
 
 Say for example you want to test all Bison.Razor tests, then you’d simply write the path to the Bison.Razor project in the test folder. However, there may also be cases where we only want to test a specific class, and not just a project. In such a case, write the following command:  
-	*dotnet test test/path/to/project –filter "FullyQualifiedName\~TestClass"*
+	```dotnet test test/path/to/project –filter "FullyQualifiedName\~TestClass"```
 
 Similarly, you first write the path to the project like before, followed up by filtering a specific test class through “FullyQualifiedName”. This allows you to test a specific class, but there may also be times where it’s just a single test method you want to test. As such, you can write the following command in a terminal:  
-*dotnet test test/path/to/project –filter "FullyQualifiedName\~TestClass.TestMethod"*
+```dotnet test test/path/to/project –filter "FullyQualifiedName\~TestClass.TestMethod"```
 
 The process is the same as before, but with the added “.TestMethod”, which refers to a specific method within a test class. Below an example can be found of using the full command:  
-*dotnet test test/Bison.Razor.Tests/Bison.Razor.Tests.csproj \--filter "FullyQualifiedName\~NavigationTest.HasTitle"*
+```dotnet test test/Bison.Razor.Tests/Bison.Razor.Tests.csproj \--filter "FullyQualifiedName\~NavigationTest.HasTitle"```
 
 This tests the method “HasTitle” within the test file “NavigationTest” located in the project folder “Bison.Razor.Tests”. I should note however, that this method is not the exact same if we want to run Playwright tests
 
 For our Playwright tests, we’ve added a profile in our launcher specifically to make playwright tests easier, as it stores the test-data in locally stored databases, which is kept local through our gitignore. To run our Playwright tests, you’d first need to open a terminal and launch our application with the following command:  
-	*dotnet run \--project src/Bison.Razor \--launch-profile Playwright*
+	```dotnet run \--project src/Bison.Razor \--launch-profile Playwright
+	```
+
 
 This should launch our Bison application at the local host, so that testing can begin. There are two ways to then test Playwright, either by using Visual Studio Code’s built in UI by clicking on the green triangle by each test, or by typing the following command in a second terminal:  
-*dotnet test test/Bison.Razor.Tests/PlaywrightTests/PlaywrightTests.csproj*
+```bash
+dotnet test test/Bison.Razor.Tests/PlaywrightTests/PlaywrightTests.csproj
+```
 
 This command will build and run each test in the PlaywrightTests project, excluding those marked to be skipped in the code. The tests that exist here are tests related to the taxon filter, creating observations, uploaded image rules, UI and how public consensus works with the proposed taxons.
 
 However, we also have some Playwright tests outside the PlaywrightTest folder, which can be run with the following command in the second terminal:  
-*dotnet test test/Bison.Razor.Tests/Bison.Razor.Tests.csproj \--filter "FullyQualifiedName\~PlaywrightTests"*
+```bash
+dotnet test test/Bison.Razor.Tests/Bison.Razor.Tests.csproj \--filter "FullyQualifiedName\~PlaywrightTests"
+```
 
 As opposed to the previous command, this one has a filter that makes sure we only target the test class “PlaywrightTests.cs”. This is done through the filter, using “FullyQualifiedName” like explained earlier, to filter the specific test class, and add “.TestMethod” after PlaywrightTests like explained prior to test a specific PlayWright method. These tests mostly revolve around registration, logon and making sure the authentication rules are applied.
 
