@@ -13,6 +13,10 @@ Figure 1 illustrates the domain model of Bison, including all its entities and t
 
 ### 1.2. Architecture — In the small 
 
+We have implemented the *Onion Architecture* that consists of three layers. The layers are Core, Infrastructure and the Presentation layer. Our Core contains our main entities, our infrastructure contains several logic handling features, with our DTOs and the presentation layer contains the UI logic and the program.cs that’s used to start the program.
+
+*Figure 2: Onion Architecture*
+
 ### 1.3. Architecture of deployed application
 The following diagram shows the architecture of the deployed application:
 
@@ -25,6 +29,15 @@ Bison is a client-server application deployed to Azure App Service. Here the cli
 ### 1.4. User activities 
 
 ### 1.5. Sequence of functionality/calls through Bison 
+
+*Figure 8: A nice diagram*
+
+In the above image, an illustration of a UML sequence diagram can be found, depicting the process of an unauthorized user visiting our Bison website for the very first time. This section will therefore go over the sequence of calls and functionalities of our Bison website, upon visiting the website.
+
+To start off, when the user visits our website, it tells the browser to send an HTTPS request to our ASP.NET Core, which is then processed through our ASP.NET Core’s middleware to determine the endpoint of ‘/’, and determine whether the user is unauthenticated. This is important in case the user is authenticated, and should therefore be logged on. In this example, we’ll say that the user is unauthenticated. It then tells our PublicModel class to retrieve the public timeline page, which sends off a large chain of events through PublicModel, ObservationService, PostRepository, BisonDBContext and the database.
+First, it triggers a chain of events that retrieves all taxa as a list for the filter drop-down the user can select. Second, it triggers a chain of events that retrieves the number of observations so it can be determined how many pages the public timeline needs to have for the paginer. Thirdly and lastly, it triggers a chain of events that retrieves the observations for the front page, also known as page one, and converts the observations into DTOs through a For Loop.
+Following these chains of events, the retrieved data, also known as PageResult, is then returned to ASP.NET Core to then tell our Razor View Engine to render our public timeline page. After it finishes rendering the page, it sends the page back to the browser, receiving a 200 OK response (successfully processed the client's request) so it can show the user our public timeline page.
+
 
 ### 1.6. Own Feature
 
@@ -44,6 +57,23 @@ The development of the pinned-favorite implementation followed a feature-based d
 ## 2. Process
 
 ### 2.1. Build, test, release, and deployment 
+
+*Figure 9: GitHub workflows*
+
+When a branch is merged to develop or a PR is made to develop, GitHub will build it and test it if the build succeeds.
+
+When a branch is merged to main, GitHub will build and publish main. If both build and publish succeeds, the resulting artifacts will get deployed to Azure.
+
+When a tag starting with “v” is pushed, GitHub will build it and test it. If that succeeds, releases will be published for Windows, macOs and Linux. They will get zipped and attached to the release on GitHub.
+
+Our release flow works as follows:
+- A branch (e.g. “v1.2.3”) is made from the tested develop branch
+- The branch is tested locally by the release person
+- If any tests fail, it gets fixed and tested until all tests succeeds
+- The release branch is merged to main and develop
+- The “v1.2.3” tag is pushed
+
+So during a release all our GitHub Actions workflows are being run.
 
 
 ### 2.2. Team work 
