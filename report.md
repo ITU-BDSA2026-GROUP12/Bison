@@ -86,6 +86,23 @@ The activity diagram below illustrates our development progress from creating an
 
 *Figure 11: Activity diagram*
 
+### 2.3. How to make Bison work locally
+To run Bison locally after cloning you need to follow the following steps:
+1. Clone the repository using the command git clone
+2. install .NET 8 SDK
+3. Change directory (cd) to src → bison.razor → dotnet run (if you haven’t set up github secrets go down to the Github Secrets flow) 
+4. localhost:5273 will appear cmd/ctrl click on it
+
+Github secrets flow:
+1. Open your terminal
+2. Paste in the following command to add client id: dotnet user-secrets set "Authentication:GitHub:ClientId" "<your client id>"
+3. Paste the following command to add client secret: dotnet user-secrets set "Authentication:GitHub:ClientSecret" "<your client secret>" 
+4. Once both are added you can return to step 3 on how to run the program. 
+
+### 2.4. How to run test suite locally
+We have written multiple tests covering the various parts of our program, like taxonomy, dafny Bison.Razor, WebService and, for an older branch, Bison.CLI. In order to run all test, aside from the ones marked as “skip” in the code, can be run with the following command in a terminal:
+
+
 ## 3. Ethics 
 
 ### 3.1. License 
