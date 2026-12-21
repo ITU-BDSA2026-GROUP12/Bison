@@ -134,6 +134,9 @@ So during a release all our GitHub Actions workflows are being run.
 
 ### 2.2. Team work 
 
+![Activity Diagram](docs/images/ProjectBoard.png)
+*Figure 10: Screenshot of our project board*
+
 Our work often reflected feature-based development where tasks are distributed between members, all working on individual features before finally merging into our shared branch.
 Though at times, our work also reflected trunk-based development. Here, changes were often more minor and frequent, instead of the long-lived feature branches seen in feature-based development. This was especially evident whenever we coded together as a group. 
 The activity diagram below illustrates our development progress from creating an issue, to merging the finished implementation.
