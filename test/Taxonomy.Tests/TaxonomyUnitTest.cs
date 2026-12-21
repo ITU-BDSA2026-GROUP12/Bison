@@ -1,151 +1,147 @@
-﻿/*
+﻿using Bison.Core.Model;
+
 namespace Taxonomy.Tests.Unit;
 
-public class TaxonomyUnitTest {
-    private const string PelecaniformesId = "pelecaniformes";
-    private const string ArdeidaeId = "ardeidae";
-    private const string ArdeaId = "ardea";
-    private const string ArdeaCinereaId = "ardea-cinerea";
+public class TaxonomyUnitTest
+{
+    // Creates a small taxonomy for testing
+    private static Taxon CreateTaxonomy()
+    {
+        var pelecaniformes = new Taxon(
+            1,
+            "pelecaniformes",
+            "Årefodede"
+        );
 
-    // Creates a small in-memory taxonomy so the unit tests can test lookup and parent/child logic without using the real CSV.
-    private static TaxonomyStore CreateTaxonomy() {
-        var taxa = new List<Taxon> {
-            new() {
-                TaxonId = PelecaniformesId,
-                ScientificName = "Pelecaniformes",
-                VernacularName = "Årefodede",
-                Language = "dan",
-                TaxonRank = "order"
-            },
+        var ardeidae = new Taxon(
+            2,
+            "ardeidae",
+            "Hejrer",
+            pelecaniformes
+        );
 
-            new() {
-                TaxonId = ArdeidaeId,
-                ParentNameUsageId = PelecaniformesId,
-                ScientificName = "Ardeidae",
-                VernacularName = "Hejrer",
-                Language = "dan",
-                TaxonRank = "family"
-            },
+        var ardea = new Taxon(
+            3,
+            "ardea",
+            null,
+            ardeidae
+        );
 
-            new() {
-                TaxonId = ArdeaId,
-                ParentNameUsageId = ArdeidaeId,
-                ScientificName = "Ardea",
-                TaxonRank = "genus"
-            },
+        var ardeaCinerea = new Taxon(
+            4,
+            "ardea-cinerea",
+            "Fiskehejre",
+            ardea
+        );
 
-            new() {
-                TaxonId = ArdeaCinereaId,
-                ParentNameUsageId = ArdeaId,
-                ScientificName = "Ardea cinerea",
-                VernacularName = "Fiskehejre",
-                Language = "dan",
-                TaxonRank = "species"
-            }
-        };
-
-        return new TaxonomyStore(taxa);
+        return pelecaniformes;
     }
 
     [Fact]
-    public void GetByIdReturnsTaxonWhenIdExists() {
-        // Arrange
-        var taxonomy = CreateTaxonomy();
-
-        // Act
-        var taxon = taxonomy.GetById(ArdeidaeId);
+    public void TaxonConstructorSetsProperties()
+    {
+        // Arrange & Act
+        var taxon = new Taxon(
+            1,
+            "ardeidae",
+            "Hejrer"
+        );
 
         // Assert
-        Assert.NotNull(taxon);
-        Assert.Equal("Ardeidae", taxon.ScientificName);
+        Assert.Equal(1, taxon.TaxonId);
+        Assert.Equal("ardeidae", taxon.DwcTaxonId);
         Assert.Equal("Hejrer", taxon.VernacularName);
     }
 
     [Fact]
-    public void GetByIdReturnsNullWhenIdDoesNotExist() {
+    public void TaxonConstructorSetsParent()
+    {
         // Arrange
-        var taxonomy = CreateTaxonomy();
+        var parent = new Taxon(1, "pelecaniformes");
 
         // Act
-        var taxon = taxonomy.GetById("invalid-id");
+        var child = new Taxon(2, "ardeidae", "Hejrer", parent);
 
         // Assert
-        Assert.Null(taxon);
+        Assert.Equal(parent, child.Parent);
     }
 
     [Fact]
-    public void GetByVernacularNameReturnsTaxonWhenNameExists() {
+    public void TaxonConstructorAddsChildToParent()
+    {
         // Arrange
-        var taxonomy = CreateTaxonomy();
+        var parent = new Taxon(1, "pelecaniformes");
 
         // Act
-        var taxon = taxonomy.GetByVernacularName("Fiskehejre");
+        var child = new Taxon(2, "ardeidae", "Hejrer", parent);
 
         // Assert
-        Assert.NotNull(taxon);
-        Assert.Equal("Ardea cinerea", taxon.ScientificName);
+        Assert.Contains(child, parent.Children);
     }
 
     [Fact]
-    public void GetSupertaxonReturnsDirectParent() {
-        // Arrange
-        var taxonomy = CreateTaxonomy();
-
-        // Act
-        var parent = taxonomy.GetSupertaxon(ArdeidaeId);
+    public void TaxonWithoutParentHasNullParent()
+    {
+        // Arrange & Act
+        var taxon = new Taxon(1, "pelecaniformes");
 
         // Assert
-        Assert.NotNull(parent);
-        Assert.Equal("Pelecaniformes", parent.ScientificName );
+        Assert.Null(taxon.Parent);
     }
 
     [Fact]
-    public void GetSubtaxaReturnsDirectChildren() {
-        // Arrange
-        var taxonomy = CreateTaxonomy();
-
-        // Act
-        var children = taxonomy.GetSubtaxa(ArdeidaeId);
+    public void TaxonWithoutChildrenHasEmptyChildrenList()
+    {
+        // Arrange & Act
+        var taxon = new Taxon(1, "pelecaniformes");
 
         // Assert
-        Assert.Contains(children, taxon => taxon.ScientificName == "Ardea");
+        Assert.Empty(taxon.Children);
     }
 
     [Fact]
-    public void GetSubtaxaDoesNotReturnIndirectDescendants() {
+    public void ChildrenOnlyContainsDirectChildren()
+    {
         // Arrange
-        var taxonomy = CreateTaxonomy();
+        var root = CreateTaxonomy();
 
         // Act
-        var children = taxonomy.GetSubtaxa(ArdeidaeId);
+        var children = root.Children;
 
         // Assert
-        Assert.DoesNotContain(children, taxon => taxon.ScientificName == "Ardea cinerea");
+        Assert.Single(children);
+        Assert.Equal("ardeidae", children[0].DwcTaxonId);
     }
 
     [Fact]
-    public void GetSupertaxonReturnsNullWhenTaxonHasNoParent() {
+    public void ChildrenDoesNotContainIndirectDescendants()
+    {
         // Arrange
-        var taxonomy = CreateTaxonomy();
+        var root = CreateTaxonomy();
 
         // Act
-        var parent = taxonomy.GetSupertaxon(PelecaniformesId);
+        var children = root.Children;
 
         // Assert
-        Assert.Null(parent);
+        Assert.DoesNotContain(
+            children,
+            taxon => taxon.DwcTaxonId == "ardea-cinerea"
+        );
     }
 
     [Fact]
-    public void CanLoadEmbeddedTaxonomy() {
+    public void TaxonCanHaveMultipleChildren()
+    {
         // Arrange
-        var taxonomy = new TaxonomyStore();
+        var parent = new Taxon(1, "ardeidae");
 
         // Act
-        var taxon = taxonomy.GetByVernacularName("Fiskehejre");
+        var child1 = new Taxon(2, "ardea", null, parent);
+        var child2 = new Taxon(3, "egretta", null, parent);
 
         // Assert
-        Assert.NotNull(taxon);
-        Assert.Equal("Ardea cinerea", taxon.ScientificName);
+        Assert.Equal(2, parent.Children.Count);
+        Assert.Contains(child1, parent.Children);
+        Assert.Contains(child2, parent.Children);
     }
 }
-*/

@@ -9,7 +9,7 @@ public class ExpandedObservationTests : PageTest {
     // Only use the dedicated local test website, as to not add stuff to the actual website.
     private const string BaseUrl = "http://localhost:5274";
 
-    private const string Password = "bisonpassword";
+    private const string Password = "B1sonpassword";
 
     private static string IconPath => Path.Combine(AppContext.BaseDirectory, "icon1.png");
 
