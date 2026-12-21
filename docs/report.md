@@ -26,7 +26,7 @@ https://github.com/ITU-BDSA2026-GROUP12
 <p>Analysis, Design and Software Architecture 2026<br>Course code: BSANDSA1KU</p>
 <div style="margin-top: auto; display: flex; justify-content: space-between;">
 <span>Handed in: 21st December 2026</span>
-<span>Number of characters: XXX</span>
+<span>Number of characters: 17512</span>
 </div>
 </div>
 
