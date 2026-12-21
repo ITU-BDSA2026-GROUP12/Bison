@@ -46,6 +46,12 @@ numbersections: true
 &nbsp;&nbsp;&nbsp;&nbsp;[3.1. License](#31-license)  
 &nbsp;&nbsp;&nbsp;&nbsp;[3.2. LLMs, ChatGPT, CoPilot, and others](#32-llms-chatgpt-copilot-and-others)
 
+**[4. Appendix](#4-appendix)**
+
+&nbsp;&nbsp;&nbsp;&nbsp;[4.1. GitHub organization link](#41-github-organization-link)
+
+&nbsp;&nbsp;&nbsp;&nbsp;[4.2. Bison website link](#42-bison-website-link)
+
 ## 0. Introduction
 As a part of the Analysis, Design and Software Architecture course at IT University of Copenhagen, group 12 has created and gradually enhanced a Bison application. The application is an interactive web application, allowing users to post observations of wildlife and interact with other user’s posts through comments, taxon proposals and various other features. In this report, we will discuss our final implementation via elements such as  diagrams, reflections and analysis regarding our development process.
 
@@ -292,3 +298,17 @@ AI was predominantly used to explain code syntax and help debugging when we stru
 In order to validate the code we were given by the AI, we relied on our code reviews. Each new implementation required approval from at least two other members of our group, before it could be merged into our main branch. This helped us identify potential mistakes and gave an additional safety net when including AI-generated code, inputs and ideas to our project.
 
 Although AI played an active role throughout the project, our priority was always to solve problems alone, before seeking artificial help. At times, we spent nearly two hours attempting to resolve a single issue before asking AI. In those situations, AI helped us significantly speed up our work, without taking away the learning experience/process. Whenever we resorted to using AI, we made sure to understand the given solution and share it with the group, ensuring that we understood the code fully, even if we hadn’t written it ourselves. If we were coding alone and relying on AI, other members were always free to ask questions in the pull request, if they were unsure about specific parts.
+
+## 4. Appendix
+
+### 4.1 GitHub organization link
+The following link redirects you to our GitHub organisation, which contains the Bison repository for our entire project:
+
+https://github.com/ITU-BDSA2026-GROUP12
+
+### 4.2. Bison website link
+
+The following link redirects you to our bison website:
+
+
+https://bdsagroup12bison-ade4hjeqa2f8agam.denmarkeast-01.azurewebsites.net 
