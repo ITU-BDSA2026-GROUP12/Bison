@@ -18,7 +18,6 @@ Our web application has the following features:
 * About me section with all data and forget me.
 * Show your own observations.
 
-## Directory tree
 ## Project Structure
 
 ```
