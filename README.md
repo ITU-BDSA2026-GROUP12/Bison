@@ -4,6 +4,8 @@ Bison is a web application, where people can post and discuss about their finds.
 
 This project is built by students from the IT University of Copenhagen for the course *Analysis, Design and Software Architecture (autumn 2026)* made by group 12.
 
+**Link to our website:** https://bdsagroup12bison-ade4hjeqa2f8agam.denmarkeast-01.azurewebsites.net
+
 ## Report
 Our report can be found in the docs/report directory. It’s made in markdown, edited through visual studio code using extensions for support. This readme structure is helped by ChatGPT.
 
