@@ -1,3 +1,40 @@
+<div style="text-align: center; min-height: 245mm; display: flex; flex-direction: column; font-family: 'Times New Roman', serif; page-break-after: always;">
+<img src="src/Bison.Razor/wwwroot/images/icon1.png" style="width: 300px; margin: 30px auto 0;">
+<h1>Bison Project Report</h1>
+<p>ITU BDSA 2026 Group 12</p>
+<table style="width: 100%; margin-top: 40px;">
+<tr><th>Name</th><th>ITU mail</th><th>GitHub username</th></tr>
+<tr><td>Alex Saini</td><td>alesa@itu.dk</td><td>AlexSaini0606</td></tr>
+<tr><td>Daniel Agerfeld Lenz</td><td>dlen@itu.dk</td><td>dlen-itu</td></tr>
+<tr><td>Frederik Otto Alving</td><td>falv@itu.dk</td><td>SpringyLogicrest</td></tr>
+<tr><td>Thea Stabell Vosgerau</td><td>thev@itu.dk</td><td>Thea707</td></tr>
+<tr><td>Tommy Søgaard Nielsen</td><td>tomn@itu.dk</td><td>TommyITU</td></tr>
+</table>
+<p>Analysis, Design and Software Architecture 2026<br>Course code: BSANDSA1KU</p>
+<div style="margin-top: auto; display: flex; justify-content: space-between;">
+<span>Handed in: 21st December 2026</span>
+<span>Number of characters: XXX</span>
+</div>
+</div>
+
+## Table of Contents
+**[0. Introduction](#0-introduction)**  
+**[1. Design and Architecture of Bison](#1-design-and-architecture-of-bison)**  
+&nbsp;&nbsp;&nbsp;&nbsp;[1.1. Domain model](#11-domain-model)  
+&nbsp;&nbsp;&nbsp;&nbsp;[1.2. Architecture — In the small](#12-architecture--in-the-small)  
+&nbsp;&nbsp;&nbsp;&nbsp;[1.3. Architecture of deployed application](#13-architecture-of-deployed-application)  
+&nbsp;&nbsp;&nbsp;&nbsp;[1.4. User activities](#14-user-activities)  
+&nbsp;&nbsp;&nbsp;&nbsp;[1.5. Sequence of functionality/calls through Bison](#15-sequence-of-functionalitycalls-through-bison)  
+&nbsp;&nbsp;&nbsp;&nbsp;[1.6. Own Feature](#16-own-feature)  
+**[2. Process](#2-process)**  
+&nbsp;&nbsp;&nbsp;&nbsp;[2.1. Build, test, release, and deployment](#21-build-test-release-and-deployment)  
+&nbsp;&nbsp;&nbsp;&nbsp;[2.2. Team work](#22-team-work)  
+&nbsp;&nbsp;&nbsp;&nbsp;[2.3. How to make Bison work locally](#23-how-to-make-bison-work-locally)  
+&nbsp;&nbsp;&nbsp;&nbsp;[2.4. How to run test suite locally](#24-how-to-run-test-suite-locally)  
+**[3. Ethics](#3-ethics)**  
+&nbsp;&nbsp;&nbsp;&nbsp;[3.1. License](#31-license)  
+&nbsp;&nbsp;&nbsp;&nbsp;[3.2. LLMs, ChatGPT, CoPilot, and others](#32-llms-chatgpt-copilot-and-others)
+
 ## 0. Introduction
 As a part of the Analysis, Design and Software Architecture course at IT University of Copenhagen, group 12 has created and gradually enhanced a Bison application. The application is an interactive web application, allowing users to post observations of wildlife and interact with other user’s posts through comments, taxon proposals and various other features. In this report, we will discuss our final implementation via elements such as  diagrams, reflections and analysis regarding our development process.
 
