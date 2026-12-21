@@ -9,6 +9,7 @@ author:
 - "Tommy Søgaard Nielsen github:TommyITU"
 numbersections: true
 ---
+
 <div style="text-align: center; min-height: 245mm; display: flex; flex-direction: column; font-family: 'Times New Roman', serif; page-break-after: always;">
 <img src="../src/Bison.Razor/wwwroot/images/icon1.png" style="width: 300px; margin: 30px auto 0;">
 <h1>Bison Project Report</h1>
@@ -68,7 +69,7 @@ The diagram below illustrates the domain model of Bison, including all its entit
 
 We have implemented the *Onion Architecture* that consists of three layers. The layers are Core, Infrastructure and the Presentation layer. Our Core contains our main entities, our infrastructure contains several logic handling features, with our DTOs and the presentation layers contains the UI logic and the program.cs that’s used to start the program.
 
-![OnionArchitecture](images/BisonOnionArchitecture.png)
+![OnionArchitecture](images/BisonOnionArchitecture.png){width=80%}
 
 *Figure 2: Onion Architecture*
 
@@ -106,7 +107,7 @@ The following diagram shows possible user journeys for authorized users. In addi
 
 ### 1.5. Sequence of functionality/calls through Bison 
 
-![Deployment Diagram](images/Sequence%20of%20cuntionality_calls%20through%20Bison.png)
+![Deployment Diagram](images/Sequence%20of%20cuntionality_calls%20through%20Bison.png){width= 80%}
 
 *Figure 8: Sequence diagram showcasing an unauthenticated user entering our website*
 
@@ -125,7 +126,8 @@ Through this feature, users can decide how their observations are presented. Som
 
 The implementation of this feature meant we had to make several changes in multiple layers of our project, making it a great example of how an Onion Architecture supports the development of adding new functionality. The development of the feature and the implementation of the onion architecture was an overlapping process. This further proved how practical it would’ve been to have worked with an onion architecture from the beginning.
 
- In the innermost layer, Bison.Coreour observation was extended with a boolean, isPinned, which determines whether an observation is pinned as favorite. The boolean is initially set to false, ensuring that new observations are unpinned by default. 
+ In the innermost layer, Bison.Coreour observation was extended with a boolean, isPinned, which determines whether an observation is pinned as favorite. The boolean is initially set to false, ensuring that new observations are unpinned by default.
+
 In Bison.Infrastructure, the ObservationDTO is updated to include the pinned boolean. The PostRepository was modified to take priority to pinned observations when retrieving them for a user. Furthermore, we included a method to change the pinned status to either pinned or unpinned and save these changes to the database, while also ensuring that users can only pin their own observations. 
 
 In the outermost layer, Bison.Razor, the user interface was given the pinned button, which is only shown to the author of the observation. Clicking the button sends a POST request, which is then handled and sent to the service layer. Working across these different layers ensures swift and manageable development.
@@ -163,7 +165,9 @@ So during a release all our GitHub Actions workflows are being run.
 *Figure 10: Screenshot of our project board*
 
 Our work often reflected feature-based development where tasks are distributed between members, all working on individual features before finally merging into our shared branch.
+
 Though at times, our work also reflected trunk-based development. Here, changes were often more minor and frequent, instead of the long-lived feature branches seen in feature-based development. This was especially evident whenever we coded together as a group. 
+
 The activity diagram below illustrates our development progress from creating an issue, to merging the finished implementation.
 
 ![Activity Diagram](images/Activity%20Diagram%20-Teamwork.png)
@@ -175,22 +179,12 @@ To run Bison locally after cloning you need to follow the following steps.
 
 1. Install .NET 8  SDK
 2.  Open your terminal and clone the repository using the command:
-```
-git clone https://github.com/ITU-BDSA2026-GROUP12/Bison.git
-``` 
+```git clone https://github.com/ITU-BDSA2026-GROUP12/Bison.git``` 
 3. Go to the right directory with the following commands. If you haven't set up github secrets go to "Github secrets flow"
-```bash
-cd src
-```
-```bash
-cd Bison.Razor
-```
-```bash
-dotnet build
-```
-```bash
-dotnet run
-```
+```cd src```
+```cd Bison.Razor```
+```dotnet build```
+```dotnet run```
 4. After that ```localhost:5273``` will appear cmd/ctrl click on it  
    
 
