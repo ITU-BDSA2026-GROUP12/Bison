@@ -182,7 +182,7 @@ So during a release all our GitHub Actions workflows are being run.
 
 ### 2.2. Team work 
 
-![Activity Diagram](images/ProjectBoard.png)
+![Projectboard](images/image.png)
 
 *Figure 10: Screenshot of our project board*
 
