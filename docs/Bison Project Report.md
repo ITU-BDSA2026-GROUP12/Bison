@@ -203,12 +203,14 @@ We have written multiple tests covering the various parts of our program, like t
 	```dotnet test```
 
 This will build the program and run all tests that we have. However, this can be a lengthy process if we only wanted to test one specific test project, so we can be more specific. As such, you can run the following command in a terminal:  
-	```dotnet test test/path/to/project```
+	```dotnet test test/path/to/project``
+	
 
 Say for example you want to test all Bison.Razor tests, then you’d simply write the path to the Bison.Razor project in the test folder. However, there may also be cases where we only want to test a specific class, and not just a project. In such a case, write the following command:  
 	```dotnet test test/path/to/project –filter "FullyQualifiedName\~TestClass"```
 
 Similarly, you first write the path to the project like before, followed up by filtering a specific test class through “FullyQualifiedName”. This allows you to test a specific class, but there may also be times where it’s just a single test method you want to test. As such, you can write the following command in a terminal:  
+
 ```dotnet test test/path/to/project –filter "FullyQualifiedName\~TestClass.TestMethod"```
 
 The process is the same as before, but with the added “.TestMethod”, which refers to a specific method within a test class. Below an example can be found of using the full command:  
