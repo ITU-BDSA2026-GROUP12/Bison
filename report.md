@@ -164,7 +164,7 @@ To run Bison locally after cloning you need to follow the following steps.
 ```
 git clone https://github.com/ITU-BDSA2026-GROUP12/Bison.git
 ``` 
-1. Go to the right directory with the following commands. If you haven't set up github secrets go to "Github secrets flow"
+3. Go to the right directory with the following commands. If you haven't set up github secrets go to "Github secrets flow"
 ```bash
 cd src
 ```
@@ -177,7 +177,7 @@ dotnet build
 ```bash
 dotnet run
 ```
-1. After that ```localhost:5273``` will appear cmd/ctrl click on it  
+4. After that ```localhost:5273``` will appear cmd/ctrl click on it  
    
 
 Github secrets flow:
