@@ -59,6 +59,7 @@ As a part of the Analysis, Design and Software Architecture course at IT Univers
 Figure 1 illustrates the domain model of Bison, including all its entities and their relationships. 
 
 ![Domain Model](docs/images/Domain%20Model%20diagram.png)
+
 *Figure 1: Domain Model*
 
 
@@ -67,6 +68,7 @@ Figure 1 illustrates the domain model of Bison, including all its entities and t
 We have implemented the *Onion Architecture* that consists of three layers. The layers are Core, Infrastructure and the Presentation layer. Our Core contains our main entities, our infrastructure contains several logic handling features, with our DTOs and the presentation layer contains the UI logic and the program.cs that’s used to start the program.
 
 ![OnionArchitecture](docs/images/BisonOnionArchitecture.drawio.png)
+
 *Figure 2: Onion Architecture*
 
 ### 1.3. Architecture of deployed application
@@ -84,22 +86,27 @@ The following diagram shows possible user journeys for non-authorized users. The
 To get authorized, they can register or login.
 
 ![Deployment Diagram](docs/images/User_Journey_Unauthenticated_a.png)
+
 *Figure 4: User journeys for non-authorized users*
 
 ![Deployment Diagram](docs/images/User_Journey_Unauthenticated_b.png)
+
 *Figure 5: Register: zoomed in*
   
 ![Deployment Diagram](docs/images/User_Journey_Unauthenticated_c.png)
+
 *Figure 6: Login: zoomed in*
 
 The following diagram shows possible user journeys for authorized users. In addition to the above mentioned possibilities, the users can now comment on observations and propose taxons. Furthermore they can post their own observations. They can also view any data about them that has been stored by Bison. The data stored includes: name, email, observations posted, comments and proposed taxons. If they want to, they have the option to delete their user. Finally they can choose to log out of Bison.
 
 ![Deployment Diagram](docs/images/User_Journey_Authenticated_a.png)
+
 *Figure 7: User journeys for authorized users*
 
 ### 1.5. Sequence of functionality/calls through Bison 
 
 ![Deployment Diagram](docs/images/Sequence%20of%20cuntionality_calls%20through%20Bison.png)
+
 *Figure 8: Sequence diagram showcasing an unauthenticated user entering our website*
 
 In the above image, an illustration of a UML sequence diagram can be found, depicting the process of an unauthorized user visiting our Bison website for the very first time. This section will therefore go over the sequence of calls and functionalities of our Bison website, upon visiting the website.
@@ -129,6 +136,7 @@ The development of the pinned-favorite implementation followed a feature-based d
 ### 2.1. Build, test, release, and deployment 
 
 ![GitHubWorkflows](docs/images/Build_To_Deployment_a.png)
+
 *Figure 9: GitHub workflows*
 
 When a branch is merged to develop or a PR is made to develop, GitHub will build it and test it if the build succeeds.
@@ -150,6 +158,7 @@ So during a release all our GitHub Actions workflows are being run.
 ### 2.2. Team work 
 
 ![Activity Diagram](docs/images/ProjectBoard.png)
+
 *Figure 10: Screenshot of our project board*
 
 Our work often reflected feature-based development where tasks are distributed between members, all working on individual features before finally merging into our shared branch.
