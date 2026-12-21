@@ -57,7 +57,7 @@ As a part of the Analysis, Design and Software Architecture course at IT Univers
 
 ### 1.1. Domain Model
 
-Figure 1 illustrates the domain model of Bison, including all its entities and their relationships. 
+The diagram below illustrates the domain model of Bison, including all its entities and their relationships. 
 
 ![Domain Model](images/Domain%20Model%20diagram.png)
 
@@ -119,7 +119,7 @@ Following these chains of events, the retrieved data, also known as PageResult, 
 
 ### 1.6. Own Feature
 
-During week 13, we were given the opportunity to design and implement our own feature. Our group discussed several possibilities, but finally decided on a ‘pinned-favorite’ feature. This feature allows users to mark their own observation posts as favorites. These observations will then be displayed on top of their page. To favorite an observation, the user will simply have to navigate to ‘my observations’ and click the pin button in the right corner (on the right side) of the observation that they wish to favorite.
+During week 13, we were given the opportunity to design and implement our own feature. Our group discussed several possibilities, but finally decided on a ‘pinned-favorite’ feature. This feature allows users to mark their own observation posts as favorites. These observations will then be displayed on top of their page. To favorite an observation, the user will simply have to navigate to ‘my observations’ and click the pin button in the bottom right corner of the observation that they wish to favorite.
 
 Through this feature, users can decide how their observations are presented. Some observations may be more important to a user than others, and the ability to keep those observations visible at top, may encourage users to continue posting without worrying that their favorite observations will be hidden behind new ones.
 
