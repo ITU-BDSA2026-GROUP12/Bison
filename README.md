@@ -7,7 +7,7 @@ This project is built by students from the IT University of Copenhagen for the c
 **Link to our website:** https://bdsagroup12bison-ade4hjeqa2f8agam.denmarkeast-01.azurewebsites.net
 
 ## Report
-Our report can be found in the docs/report directory. It’s made in markdown, edited through visual studio code using extensions for support. This readme structure is helped by ChatGPT.
+Our report can be found in the docs/2026_itubdsa_group12_report.pdf directory. It’s made in markdown, edited through visual studio code using extensions for support. This readme structure is helped by ChatGPT.
 
 ## Features
 Our web application has the following features:
