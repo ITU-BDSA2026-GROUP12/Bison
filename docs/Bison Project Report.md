@@ -67,9 +67,9 @@ complete. In case you are using ASP.NET Identity, make sure to illustrate that a
 
 ## 1.2. Architecture — In the small  {#1.2.-architecture-—-in-the-small}
 
-We have implemented the *Onion Architecture* that consists of three layers. The layers are Core, Infrastructure and the Presentation layer. Our Core contains our main entities, our infrastructure contains several logic handling features, with our DTOs and the presentation layer contains the UI logic and the program.cs that’s used to start the program.  
+We have implemented the *Onion Architecture* (figure 2) that consists of three layers. The layers are Core, Infrastructure and the Presentation layer. Our Core contains our main entities, our infrastructure contains several logic handling features, with our DTOs and the presentation layer contains the UI logic and the program.cs that’s used to start the program.  
 ![][image3]  
-Figure 2: Onion Architecture
+Figure 2: see images/OnionArchitecture.drawio.png
 
 ## 1.3. Architecture of deployed application {#1.3.-architecture-of-deployed-application}
 
