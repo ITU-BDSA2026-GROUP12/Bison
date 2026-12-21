@@ -287,6 +287,8 @@ During week 12, our group had to implement a feature, allowing users to select a
 
 Further licenses could easily be added, but we concluded that these covered the necessary needs without overwhelming the user with choices.  
 
+For our project, we chose the MIT license, allowing others to use, modify, copy and sell our project as long as they include the orginal copyright notice and licsense text. It's important to note that the project is provided '"as is", meaning that if others do use our code, and something fails or breaks, our group won't be held legally responsible. This way others get to use and inspect our code, without any problematic legal barriers.
+
 ### 3.2. LLMs, ChatGPT, CoPilot, and others
 Throughout the project, our group has actively used LLMs (large language models) for various tasks, primarily CoPilot and ChatGPT. Whenever AI contributed to any code, we ensured that specific AI was credited as a co-author in the applicable commits.
 
