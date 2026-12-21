@@ -1,3 +1,14 @@
+---
+title: Bison Project Report
+subtitle: ITU BDSA 2026 Group 12
+author:
+"Alex Saini github:AlexSaini0606"
+"Daniel Agerfeld Lenz github:dlen-itu"
+"Frederik Otto Alving github:SpringyLogicrest"
+"Thea Stabell Vosgerau github:Thea707"
+"Tommy Søgaard Nielsen github:TommyITU"
+numbersections: true
+---
 <div style="text-align: center; min-height: 245mm; display: flex; flex-direction: column; font-family: 'Times New Roman', serif; page-break-after: always;">
 <img src="src/Bison.Razor/wwwroot/images/icon1.png" style="width: 300px; margin: 30px auto 0;">
 <h1>Bison Project Report</h1>
