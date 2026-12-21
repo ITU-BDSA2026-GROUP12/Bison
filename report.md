@@ -67,8 +67,6 @@ Figure 1 illustrates the domain model of Bison, including all its entities and t
 We have implemented the *Onion Architecture* that consists of three layers. The layers are Core, Infrastructure and the Presentation layer. Our Core contains our main entities, our infrastructure contains several logic handling features, with our DTOs and the presentation layer contains the UI logic and the program.cs that’s used to start the program.
 
 ![OnionArchitecture](docs/images/BisonOnionArchitecture.drawio.png)
-
-
 *Figure 2: Onion Architecture*
 
 ### 1.3. Architecture of deployed application
@@ -102,7 +100,6 @@ The following diagram shows possible user journeys for authorized users. In addi
 ### 1.5. Sequence of functionality/calls through Bison 
 
 ![Deployment Diagram](docs/images/Sequence%20of%20cuntionality_calls%20through%20Bison.png)
-
 *Figure 8: Sequence diagram showcasing an unauthenticated user entering our website*
 
 In the above image, an illustration of a UML sequence diagram can be found, depicting the process of an unauthorized user visiting our Bison website for the very first time. This section will therefore go over the sequence of calls and functionalities of our Bison website, upon visiting the website.
@@ -132,7 +129,6 @@ The development of the pinned-favorite implementation followed a feature-based d
 ### 2.1. Build, test, release, and deployment 
 
 ![GitHubWorkflows](docs/images/Build_To_Deployment_a.png)
-
 *Figure 9: GitHub workflows*
 
 When a branch is merged to develop or a PR is made to develop, GitHub will build it and test it if the build succeeds.
