@@ -65,9 +65,9 @@ Figure 1 illustrates the domain model of Bison, including all its entities and t
 
 ### 1.2. Architecture — In the small 
 
-We have implemented the *Onion Architecture* that consists of three layers. The layers are Core, Infrastructure and the Presentation layer. Our Core contains our main entities, our infrastructure contains several logic handling features, with our DTOs and the presentation layer contains the UI logic and the program.cs that’s used to start the program.
+We have implemented the *Onion Architecture* that consists of three layers. The layers are Core, Infrastructure and the Presentation layer. Our Core contains our main entities, our infrastructure contains several logic handling features, with our DTOs and the presentation layers contains the UI logic and the program.cs that’s used to start the program.
 
-![OnionArchitecture](images/BisonOnionArchitecture.drawio.png)
+![OnionArchitecture](images/BisonOnionArchitecture.png)
 
 *Figure 2: Onion Architecture*
 
