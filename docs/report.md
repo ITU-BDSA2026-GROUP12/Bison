@@ -51,6 +51,19 @@ https://github.com/ITU-BDSA2026-GROUP12
 &nbsp;&nbsp;&nbsp;&nbsp;[4.1. GitHub organization link](#41-github-organization-link)  
 &nbsp;&nbsp;&nbsp;&nbsp;[4.2. Bison website link](#42-bison-website-link)
 
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+
 ## 0. Introduction
 As a part of the Analysis, Design and Software Architecture course at IT University of Copenhagen, group 12 has created and gradually enhanced a Bison application. The application is an interactive web application, allowing users to post observations of wildlife and interact with other user’s posts through comments, taxon proposals and various other features. In this report, we will discuss our final implementation via elements such as  diagrams, reflections and analysis regarding our development process.
 
@@ -69,7 +82,7 @@ The diagram below illustrates the domain model of Bison, including all its entit
 
 We have implemented the *Onion Architecture* that consists of three layers. The layers are Core, Infrastructure and the Presentation layer. Our Core contains our main entities, our infrastructure contains several logic handling features, with our DTOs and the presentation layers contains the UI logic and the program.cs that’s used to start the program.
 
-![OnionArchitecture](images/BisonOnionArchitecture.png){width=80%}
+![OnionArchitecture](images/BisonOnionArchitecture.png){width=70%}
 
 *Figure 2: Onion Architecture*
 
@@ -99,6 +112,13 @@ To get authorized, they can register or login.
 
 *Figure 6: Login: zoomed in*
 
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+
 The following diagram shows possible user journeys for authorized users. In addition to the above mentioned possibilities, the users can now comment on observations and propose taxons. Furthermore they can post their own observations. They can also view any data about them that has been stored by Bison. The data stored includes: name, email, observations posted, comments and proposed taxons. If they want to, they have the option to delete their user. Finally they can choose to log out of Bison.
 
 ![Deployment Diagram](images/User_Journey_Authenticated_a.png)
@@ -114,7 +134,9 @@ The following diagram shows possible user journeys for authorized users. In addi
 In the above image, an illustration of a UML sequence diagram can be found, depicting the process of an unauthorized user visiting our Bison website for the very first time. This section will therefore go over the sequence of calls and functionalities of our Bison website, upon visiting the website.
 
 To start off, when the user visits our website, it tells the browser to send an HTTPS request to our ASP.NET Core, which is then processed through our ASP.NET Core’s middleware to determine the endpoint of ‘/’, and determine whether the user is unauthenticated. This is important in case the user is authenticated, and should therefore be logged on. In this example, we’ll say that the user is unauthenticated. It then tells our PublicModel class to retrieve the public timeline page, which sends off a large chain of events through PublicModel, ObservationService, PostRepository, BisonDBContext and the database.
+
 First, it triggers a chain of events that retrieves all taxa as a list for the filter drop-down the user can select. Second, it triggers a chain of events that retrieves the number of observations so it can be determined how many pages the public timeline needs to have for the paginer. Thirdly and lastly, it triggers a chain of events that retrieves the observations for the front page, also known as page one, and converts the observations into DTOs through a For Loop.
+
 Following these chains of events, the retrieved data, also known as PageResult, is then returned to ASP.NET Core to then tell our Razor View Engine to render our public timeline page. After it finishes rendering the page, it sends the page back to the browser, receiving a 200 OK response (successfully processed the client's request) so it can show the user our public timeline page.
 
 
