@@ -44,12 +44,9 @@ numbersections: true
 &nbsp;&nbsp;&nbsp;&nbsp;[2.4. How to run test suite locally](#24-how-to-run-test-suite-locally)  
 **[3. Ethics](#3-ethics)**  
 &nbsp;&nbsp;&nbsp;&nbsp;[3.1. License](#31-license)  
-&nbsp;&nbsp;&nbsp;&nbsp;[3.2. LLMs, ChatGPT, CoPilot, and others](#32-llms-chatgpt-copilot-and-others)
-
-**[4. Appendix](#4-appendix)**
-
-&nbsp;&nbsp;&nbsp;&nbsp;[4.1. GitHub organization link](#41-github-organization-link)
-
+&nbsp;&nbsp;&nbsp;&nbsp;[3.2. LLMs, ChatGPT, CoPilot, and others](#32-llms-chatgpt-copilot-and-others)  
+**[4. Appendix](#4-appendix)**  
+&nbsp;&nbsp;&nbsp;&nbsp;[4.1. GitHub organization link](#41-github-organization-link)  
 &nbsp;&nbsp;&nbsp;&nbsp;[4.2. Bison website link](#42-bison-website-link)
 
 ## 0. Introduction
@@ -303,12 +300,11 @@ Although AI played an active role throughout the project, our priority was alway
 
 ### 4.1 GitHub organization link
 The following link redirects you to our GitHub organisation, which contains the Bison repository for our entire project:
-
-https://github.com/ITU-BDSA2026-GROUP12
+Text<br>
+&nbsp;&nbsp;&nbsp;&nbsp;https://github.com/ITU-BDSA2026-GROUP12
 
 ### 4.2. Bison website link
 
 The following link redirects you to our bison website:
-
-
-https://bdsagroup12bison-ade4hjeqa2f8agam.denmarkeast-01.azurewebsites.net 
+Text<br>
+&nbsp;&nbsp;&nbsp;&nbsp;https://bdsagroup12bison-ade4hjeqa2f8agam.denmarkeast-01.azurewebsites.net 
