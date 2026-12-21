@@ -13,6 +13,7 @@ numbersections: true
 <img src="../src/Bison.Razor/wwwroot/images/icon1.png" style="width: 300px; margin: 30px auto 0;">
 <h1>Bison Project Report</h1>
 <p>ITU BDSA 2026 Group 12</p>
+https://github.com/ITU-BDSA2026-GROUP12
 <table style="width: 100%; margin-top: 40px;">
 <tr><th>Name</th><th>ITU mail</th><th>GitHub username</th></tr>
 <tr><td>Alex Saini</td><td>alesa@itu.dk</td><td>AlexSaini0606</td></tr>
