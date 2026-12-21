@@ -64,6 +64,23 @@ The following diagram shows the architecture of the deployed application:
 Bison is a client-server application deployed to Azure App Service. Here the client communicates with the server through HTTPS requests and responses. The server accesses the database through Entity Framework Core.
 
 ### 1.4. User activities 
+The following diagram shows possible user journeys for non-authorized users. They can browse observations and filter by taxon or author. They can also view observation details, showing comments and proposed taxons.
+
+To get authorized, they can register or login.
+
+![Deployment Diagram](docs/images/User_Journey_Unauthenticated_a.png)
+*Figure 4: User journeys for non-authorized users*
+
+![Deployment Diagram](docs/images/User_Journey_Unauthenticated_b.png)
+*Figure 5: Register: zoomed in*
+  
+![Deployment Diagram](docs/images/User_Journey_Unauthenticated_c.png)
+*Figure 6: Login: zoomed in*
+
+The following diagram shows possible user journeys for authorized users. In addition to the above mentioned possibilities, the users can now comment on observations and propose taxons. Furthermore they can post their own observations. They can also view any data about them that has been stored by Bison. The data stored includes: name, email, observations posted, comments and proposed taxons. If they want to, they have the option to delete their user. Finally they can choose to log out of Bison.
+
+![Deployment Diagram](docs/images/User_Journey_Authenticated_a.png)
+*Figure 7: User journeys for authorized users*
 
 ### 1.5. Sequence of functionality/calls through Bison 
 
